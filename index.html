@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>TurboHero Blocks</title>
+<link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/touch.css">
+<link rel="stylesheet" href="css/remote.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<!-- In-game HUD (never takes clicks) -->
+<div id="hud">
+  <div id="cross"></div>
+  <div id="mission"></div>
+  <div id="place"></div>
+  <div id="heroBadge">🙂 Hero Mode: OFF</div>
+  <div id="hints"></div>
+  <div id="toast"></div>
+  <div id="prompt"></div>
+  <div id="carPanel">
+    <div id="lapTxt"></div>
+    <div class="spd"><span id="spdNum">0</span><small>km/h</small></div>
+    <div class="batt"><div id="battFill"></div><div id="battTxt">🔋 100%</div></div>
+    <div id="turboTxt"></div>
+  </div>
+  <div id="blockName"></div>
+  <div id="hotbar"></div>
+</div>
+
+<!-- Touch controls (shown only with body.touch). data-k = key code it presses, data-a = action. -->
+<div id="touchUI">
+  <div id="dpad">
+    <div class="arr" id="aU"></div>
+    <div class="arr" id="aL"></div>
+    <div class="arr" id="aR"></div>
+    <div class="arr" id="aD"></div>
+    <div id="dpc"></div>
+  </div>
+  <div id="tside">
+    <button class="ts" id="tbE" data-k="KeyE">🚗<small>Drive</small></button>
+    <button class="ts" id="tbF" data-k="KeyF">💥<small>Blast</small></button>
+    <button class="ts" id="tbHero" data-k="KeyH">🦸<small>Hero</small></button>
+    <button class="ts" id="tbV" data-k="KeyV">🚙<small>New EV</small></button>
+    <button class="ts" id="tbR" data-k="KeyR">🏠<small>Home</small></button>
+  </div>
+  <div id="tbtns">
+    <button class="tb" id="tbTurbo" data-k="ShiftLeft">🏃<small>Run</small></button>
+    <button class="tb" id="tbDown" data-k="KeyC">⬇️<small>Down</small></button>
+    <button class="tb" id="tbBreak" data-a="break">⛏️<small>Break</small></button>
+    <button class="tb" id="tbPlace" data-a="place">🧱<small>Build</small></button>
+    <button class="tb" id="tbJump" data-k="Space">⬆️<small>Jump</small></button>
+  </div>
+  <button class="tc" id="tbPause">⏸</button>
+  <button class="tc" id="tbMute" data-k="KeyM">🔊</button>
+  <button class="tc" id="tbHelp">❓</button>
+  <div id="rotateHint">🔄 Turn sideways for more fun!</div>
+</div>
+
+<!-- Start screen: how do you play? (js/menu.js) -->
+<div id="modeMenu" style="display:none">
+  <div class="card">
+    <h1>⚡ <span class="grad">TurboHero Blocks</span> 🦸</h1>
+    <div class="sub">How do you want to play?</div>
+    <div class="modeBtns">
+      <button data-mode="tv"><span class="icon">📺</span>TV<small>TV box remote</small></button>
+      <button data-mode="pc"><span class="icon">🖥️</span>PC<small>Keyboard + mouse</small></button>
+      <button data-mode="touch"><span class="icon">👆</span>Touch<small>Phone or tablet</small></button>
+    </div>
+  </div>
+</div>
+
+<!-- World chooser: one card per entry in WORLD_THEMES, filled in by js/menu.js -->
+<div id="worldMenu" style="display:none">
+  <div class="card">
+    <h1>🗺️ <span class="grad">Choose a World</span></h1>
+    <div class="sub">Each world keeps everything you build in it.</div>
+    <div class="modeBtns" id="worldBtns"></div>
+    <button id="worldBackBtn">⬅ Back</button>
+  </div>
+</div>
+
+<!-- Controls guide = start and pause menu (js/menu.js) -->
+<div id="menu" style="display:none">
+  <div class="card">
+    <h1>⚡ <span class="grad">TurboHero Blocks</span> 🦸</h1>
+    <div id="guideTitle" class="sub"></div>
+    <div id="progress"></div>
+    <button id="playBtn">▶ PLAY</button><br>
+    <button id="worldBtn">🗺️ World</button>
+    <button id="timeBtn">🌗 Day & night</button>
+    <button id="newBtn">🌍 New World</button>
+    <button id="modeBtn">🎮 Change controls</button>
+    <div class="controls">
+      <div><b>WASD / ← ↑ ↓ →</b>Move / Drive</div>
+      <div><b>Mouse</b>Look around</div>
+      <div><b>Space</b>Jump (tap twice = Fly!)</div>
+      <div><b>C / Ctrl</b>Fly down</div>
+      <div><b>Left Click</b>Break block</div>
+      <div><b>Right Click</b>Build block</div>
+      <div><b>1 – 9</b>Pick block (or scroll)</div>
+      <div><b>E</b>Drive car / Pet an animal / TNT</div>
+      <div><b>Shift</b>TURBO boost / Run</div>
+      <div><b>V</b>Summon an EV</div>
+      <div><b>H</b>Hero Mode on/off</div>
+      <div><b>F</b>Hero Energy Blast</div>
+      <div><b>R</b>Unstuck (go home)</div>
+      <div><b>M</b>Sound on/off</div>
+      <div><b>G / Esc</b>This guide</div>
+    </div>
+    <div class="touchHelp">
+      <div>⬆️⬇️⬅️➡️ <b>Arrow buttons</b> – walk &amp; drive</div>
+      <div>👆 <b>Drag right side</b> – look around</div>
+      <div>⬆️ <b>Jump</b> – tap twice in Hero Mode to FLY</div>
+      <div>⛏️ <b>Break</b> / 🧱 <b>Build</b> – at the ➕ in the middle</div>
+      <div>🚗 <b>Drive</b> / 🐾 – hop in a car, make an animal friend, light TNT</div>
+      <div>⚡ <b>Turbo</b> – go super fast!</div>
+      <div>🦸 <b>Hero</b> · 💥 <b>Blast</b> · 🚙 <b>New EV</b></div>
+      <div>🏠 <b>Home</b> if you get stuck</div>
+      <div>🟩 Tap the blocks at the top to pick one</div>
+      <div>⏸ Pause · ❓ this guide · 🔊 sound (top-left)</div>
+    </div>
+    <div class="remoteHelp">
+      <div>⬆️⬇️ <b>Arrows</b> – walk &amp; drive</div>
+      <div>⬅️➡️ <b>Arrows</b> – turn &amp; steer</div>
+      <div>⏺ <b>OK</b> – jump · car in / out · make animal friends</div>
+      <div>▲▼ <b>Page rocker</b> (right of arrows) – look / fly up &amp; down</div>
+      <div>🔴 <b>Red dot</b> break · 🟢 <b>Green dot</b> build</div>
+      <div>🟡 <b>Yellow dot</b> – Hero Mode (OK twice = FLY)</div>
+      <div>🔵 <b>Blue dot</b> – hold to run / TURBO</div>
+      <div>1️⃣–9️⃣ pick a block · 0️⃣ home</div>
+      <div>ℹ️ <b>Info</b> Hero Blast · 💬 <b>Subtitles</b> New EV</div>
+      <div>⬅ <b>Back</b> – pause &amp; this guide</div>
+    </div>
+    <div id="err"></div>
+  </div>
+
+<!-- Classic scripts sharing one global scope (works from file://, no build step). Order matters. -->
+<script src="js/config.js"></script>
+<script src="js/util.js"></script>
+<script src="js/events.js"></script>
+<script src="js/maps/nornork.js"></script>
+<script src="js/worlds.js"></script>
+<script src="js/textures.js"></script>
+<script src="js/world.js"></script>
+<script src="js/mapworld.js"></script>
+<script src="js/math3d.js"></script>
+<script src="js/shaders.js"></script>
+<script src="js/mesher.js"></script>
+<script src="js/batch.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/state.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/gameplay.js"></script>
+<script src="js/update.js"></script>
+<script src="js/cars.js"></script>
+<script src="js/creatures.js"></script>
+<script src="js/models.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/save.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/laps.js"></script>
+<script src="js/missions.js"></script>
+<script src="js/pets.js"></script>
+<script src="js/daynight.js"></script>
+<script src="js/input.js"></script>
+<script src="js/touch.js"></script>
+<script src="js/remote.js"></script>
+<script src="js/menu.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

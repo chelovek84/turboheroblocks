@@ -1,0 +1,22 @@
+/* TV remote mode. Only applies when <body> has the "remote" class (set by setRemoteMode in js/remote.js). */
+
+.remoteHelp {
+  display: none;
+  grid-template-columns: repeat(2,1fr);
+  gap: 6px 18px;
+  text-align: left;
+  font-size: 16px;
+  margin-top: 12px;
+}
+
+.remoteHelp b {
+  color: #ffd23f;
+}
+
+body.remote .remoteHelp {
+  display: grid;
+}
+
+body.remote .controls {
+  display: none;
+}

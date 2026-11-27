@@ -1,0 +1,6 @@
+# Private notes for the AI assistant (personal context; never publish)
+CLAUDE.local.md
+# Local assistant settings
+.claude/settings.local.json
+# Python
+__pycache__/

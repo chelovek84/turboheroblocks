@@ -1,0 +1,434 @@
+/* Touch layout. Everything here only applies when <body> has the "touch" class (set by setTouchMode in js/touch.js). */
+
+.touchHelp {
+  display: none;
+  grid-template-columns: repeat(2,1fr);
+  gap: 6px 18px;
+  text-align: left;
+  font-size: 16px;
+  margin-top: 12px;
+}
+
+.touchHelp b {
+  color: #ffd23f;
+}
+
+body.touch .touchHelp {
+  display: grid;
+}
+
+body.touch .controls {
+  display: none;
+}
+
+#touchUI {
+  display: none;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+body.touch #touchUI {
+  display: block;
+}
+
+body.touch #hints, body.touch #heroBadge {
+  display: none;
+}
+
+#dpad {
+  position: absolute;
+  left: calc(14px + env(safe-area-inset-left));
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  width: 176px;
+  height: 176px;
+  pointer-events: auto;
+  touch-action: none;
+  transform-origin: left bottom;
+}
+
+.arr {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  background: rgba(30,60,140,.6);
+  border: 3px solid rgba(255,255,255,.8);
+  box-sizing: border-box;
+  transition: transform .05s;
+}
+
+.arr:after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform: translate(-50%,-50%);
+}
+
+#aU {
+  left: 58px;
+  top: 0;
+}
+
+#aD {
+  left: 58px;
+  bottom: 0;
+}
+
+#aL {
+  left: 0;
+  top: 58px;
+}
+
+#aR {
+  right: 0;
+  top: 58px;
+}
+
+#aU:after {
+  border-left: 13px solid transparent;
+  border-right: 13px solid transparent;
+  border-bottom: 18px solid #fff;
+}
+
+#aD:after {
+  border-left: 13px solid transparent;
+  border-right: 13px solid transparent;
+  border-top: 18px solid #fff;
+}
+
+#aL:after {
+  border-top: 13px solid transparent;
+  border-bottom: 13px solid transparent;
+  border-right: 18px solid #fff;
+}
+
+#aR:after {
+  border-top: 13px solid transparent;
+  border-bottom: 13px solid transparent;
+  border-left: 18px solid #fff;
+}
+
+.arr.on {
+  background: rgba(255,200,40,.9);
+  transform: scale(.93);
+}
+
+#dpc {
+  position: absolute;
+  left: 64px;
+  top: 64px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.18);
+  border: 3px solid rgba(255,255,255,.4);
+  box-sizing: border-box;
+}
+
+.tb, .ts, .tc {
+  pointer-events: auto;
+  margin: 0;
+  padding: 0;
+  border: 3px solid rgba(255,255,255,.75);
+  color: #fff;
+  font-size: 28px;
+  line-height: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-shadow: 0 2px 0 rgba(0,0,0,.4);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  box-sizing: border-box;
+}
+
+.tb small, .ts small {
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.tc small {
+  display: none;
+}
+
+#tbtns {
+  position: absolute;
+  right: calc(14px + env(safe-area-inset-right));
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: 66px 66px 92px;
+  grid-template-areas: ". turbo down" "brk plc jump";
+  gap: 10px;
+  align-items: end;
+  justify-items: center;
+}
+
+.tb {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: rgba(30,60,140,.55);
+}
+
+#tbJump {
+  grid-area: jump;
+  width: 92px;
+  height: 92px;
+  font-size: 36px;
+  background: rgba(40,190,90,.65);
+}
+
+#tbBreak {
+  grid-area: brk;
+  background: rgba(210,80,40,.65);
+}
+
+#tbPlace {
+  grid-area: plc;
+  background: rgba(60,120,230,.65);
+}
+
+#tbTurbo {
+  grid-area: turbo;
+  background: rgba(0,190,230,.6);
+}
+
+#tbDown {
+  grid-area: down;
+  background: rgba(130,80,210,.65);
+}
+
+#tside {
+  position: absolute;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+}
+
+.ts {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  font-size: 24px;
+  background: rgba(20,30,70,.62);
+}
+
+.ts.on {
+  background: linear-gradient(135deg,#ff3b3b,#ffb800);
+  box-shadow: 0 0 14px #ffb800;
+}
+
+.ts.dim {
+  opacity: .45;
+}
+
+.tb.down, .ts.down, .tc.down {
+  transform: scale(.9);
+  filter: brightness(1.4);
+}
+
+.tc {
+  position: absolute;
+  top: calc(8px + env(safe-area-inset-top));
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: rgba(20,30,70,.62);
+  font-size: 22px;
+}
+
+#tbPause {
+  left: calc(8px + env(safe-area-inset-left));
+}
+
+#tbMute {
+  left: calc(62px + env(safe-area-inset-left));
+}
+
+body.touch #mission {
+  top: calc(64px + env(safe-area-inset-top));
+  left: calc(8px + env(safe-area-inset-left));
+  max-width: 190px;
+  font-size: 14px;
+  padding: 6px 10px;
+}
+
+body.touch #place {
+  top: calc(118px + env(safe-area-inset-top));
+  left: calc(8px + env(safe-area-inset-left));
+  max-width: 230px;
+  font-size: 13px;
+  padding: 4px 8px;
+}
+
+#tbHelp {
+  left: calc(116px + env(safe-area-inset-left));
+}
+
+#rotateHint {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: 150px;
+  transform: translateX(-50%);
+  background: rgba(20,30,70,.75);
+  padding: 6px 14px;
+  border-radius: 12px;
+  font-size: 16px;
+  color: #fff;
+  white-space: nowrap;
+}
+
+body.touch #hotbar {
+  top: 8px;
+  bottom: auto;
+  padding: 4px;
+  gap: 3px;
+  border-radius: 14px;
+  border-width: 2px;
+}
+
+body.touch .slot {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  pointer-events: auto;
+}
+
+body.touch .slot canvas {
+  width: 34px;
+  height: 34px;
+}
+
+body.touch .slot span {
+  font-size: 11px;
+  left: 3px;
+}
+
+body.touch .slot.sel {
+  transform: scale(1.08);
+}
+
+body.touch #blockName {
+  top: 66px;
+  bottom: auto;
+  font-size: 20px;
+}
+
+body.touch #carPanel {
+  top: 66px;
+  right: 8px;
+  bottom: auto;
+  width: 160px;
+  padding: 8px;
+  border-radius: 14px;
+}
+
+body.touch .spd {
+  font-size: 32px;
+}
+
+body.touch .spd small {
+  font-size: 14px;
+}
+
+body.touch .batt {
+  height: 22px;
+  margin-top: 6px;
+}
+
+body.touch #battTxt {
+  line-height: 22px;
+  font-size: 14px;
+}
+
+body.touch #turboTxt {
+  font-size: 13px;
+  min-height: 0;
+  margin-top: 4px;
+}
+
+body.touch #toast {
+  top: 26%;
+  font-size: 22px;
+  white-space: normal;
+  max-width: 80vw;
+  text-align: center;
+}
+
+body.touch #prompt {
+  top: auto;
+  bottom: calc(92px + env(safe-area-inset-bottom));
+  font-size: 20px;
+}
+
+@media (orientation:portrait) {
+  body.touch #rotateHint {
+    display: block;
+  }
+  body.touch #tside {
+    bottom: calc(200px + env(safe-area-inset-bottom));
+  }
+  body.touch #prompt {
+    bottom: 270px;
+  }
+}
+
+@media (max-width:520px) {
+  body.touch #hotbar {
+    top: 62px;
+  }
+  body.touch .slot {
+    width: 34px;
+    height: 34px;
+  }
+  body.touch .slot canvas {
+    width: 28px;
+    height: 28px;
+  }
+  body.touch #blockName {
+    top: 108px;
+  }
+  body.touch #carPanel {
+    top: 110px;
+  }
+}
+
+@media (max-width:520px), (max-height:440px) {
+  #tbtns {
+    grid-template-columns: 56px 56px 78px;
+    gap: 8px;
+  }
+  .tb {
+    width: 56px;
+    height: 56px;
+    font-size: 22px;
+  }
+  #tbJump {
+    width: 78px;
+    height: 78px;
+    font-size: 30px;
+  }
+  .ts {
+    width: 50px;
+    height: 50px;
+    font-size: 20px;
+  }
+  .tb small, .ts small {
+    font-size: 10px;
+  }
+  #dpad {
+    transform: scale(.8);
+  }
+}
+

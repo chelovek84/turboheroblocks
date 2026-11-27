@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remote Button Test</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #10131c; color: #eef; font: 22px/1.3 system-ui, sans-serif; overflow: hidden; }
+  #test { padding: 3vh 4vw; }
+  #step { color: #9ab; font-size: 24px; }
+  #ask { font-size: 5.5vw; font-weight: 800; margin: 1vh 0; color: #ffd84a; }
+  #hint { font-size: 24px; color: #bcd; min-height: 1.4em; }
+  #bar { height: 14px; background: #2a3040; border-radius: 7px; margin: 2vh 0; overflow: hidden; }
+  #fill { height: 100%; width: 0; background: #4ad; }
+  #last { font: 28px/1.4 monospace; color: #7f7; min-height: 2.8em; }
+  #log { font: 18px/1.35 monospace; color: #889; margin-top: 2vh; white-space: pre; }
+  #summary { display: none; padding: 1.5vh 2vw; }
+  #summary h1 { margin: 0 0 1vh; font-size: 2.6vw; color: #ffd84a; }
+  #cols { display: flex; gap: 2vw; }
+  table { border-collapse: collapse; font-size: 1.4vw; width: 50%; }
+  td, th { border-bottom: 1px solid #2a3040; padding: 0.25vw 0.4vw; text-align: left; }
+  th { color: #9ab; }
+  td.none { color: #f77; }
+  td.ok { color: #7f7; }
+</style>
+</head>
+<body tabindex="0">
+<div id="test">
+  <div id="step"></div>
+  <div id="ask"></div>
+  <div id="hint"></div>
+  <div id="bar"><div id="fill"></div></div>
+  <div id="last"></div>
+  <div id="log"></div>
+</div>
+<div id="summary">
+  <h1>Done! Please take a photo of this screen.</h1>
+  <div id="cols"></div>
+</div>
+<script>
+'use strict';
+/*
+ * Remote button test for the TV box (RockTek RC45 in the VIA browser).
+ * Asks for one button at a time and records what the browser receives:
+ * key / code / keyCode, how many auto-repeats arrive while it is held, and whether a
+ * keyup arrives. If nothing arrives within a few seconds the button is marked "nothing".
+ */
+const STEPS = [
+  { ask: '⬆️ Press UP arrow' },
+  { ask: '⬇️ Press DOWN arrow' },
+  { ask: '⬅️ Press LEFT arrow' },
+  { ask: '➡️ Press RIGHT arrow' },
+  { ask: '⏺ Press OK (middle)' },
+  { ask: '⏺ HOLD OK for 2 seconds', hold: true },
+  { ask: '⬆️ HOLD UP arrow for 2 seconds', hold: true },
+  { ask: '🟥 Press the wide RED bar (bottom)' },
+  { ask: '🟩 Press the wide GREEN bar (bottom)' },
+  { ask: '🟨 Press the wide YELLOW bar (bottom)' },
+  { ask: '🟦 Press the wide BLUE bar (bottom)' },
+  { ask: '🟦 HOLD the wide BLUE bar for 2 seconds', hold: true },
+  { ask: '🔴 Press the small RED dot (under numbers)' },
+  { ask: '🔵 Press the small BLUE dot (under numbers)' },
+  { ask: '▲ Press the RIGHT rocker UP (next to arrows)' },
+  { ask: '▼ Press the RIGHT rocker DOWN' },
+  { ask: '1️⃣ Press number 1' },
+  { ask: '5️⃣ Press number 5' },
+  { ask: '9️⃣ Press number 9' },
+  { ask: '0️⃣ Press number 0' },
+  { ask: '📄 Press the button LEFT of 0' },
+  { ask: 'ℹ️ Press the button RIGHT of 0 (i)' },
+  { ask: '📺 Press the button RIGHT of Home' },
+  { ask: 'Bottom row: press the 2nd small button', hint: 'the row above the colour bars, counting from the left' },
+  { ask: 'Bottom row: press the 3rd small button', hint: 'the row above the colour bars, counting from the left' },
+  { ask: 'Bottom row: press the 4th small button', hint: 'the row above the colour bars, counting from the left' },
+  { ask: '⬅ Press BACK', hint: 'if the page closes, just open it again' },
+  { ask: '⭐ Press the STAR (top right)', hint: 'if the browser closes, just open the page again' },
+];
+const NOTHING_AFTER_MS = 6000;  // no event at all → "nothing"
+const QUIET_MS = 800;           // after a press, wait this long for extra events before moving on
+const HOLD_MAX_MS = 5000;
+
+const $ = id => document.getElementById(id);
+const results = STEPS.map(() => ({ first: null, extra: 0, repeats: 0, downAt: 0, upAt: 0 }));
+let index = 0, stepStart = 0, lastEventAt = 0, done = false;
+const logLines = [];
+
+function describe(e) {
+  return (e.key || '?') + ' | ' + (e.code || '-') + ' | ' + e.keyCode;
+}
+
+function log(text) {
+  logLines.unshift(text);
+  logLines.length = Math.min(logLines.length, 8);
+  $('log').textContent = logLines.join('\n');
+}
+
+function showStep() {
+  const s = STEPS[index];
+  $('step').textContent = 'Button ' + (index + 1) + ' of ' + STEPS.length;
+  $('ask').textContent = s.ask;
+  $('hint').textContent = s.hint || (s.hold ? 'keep pressing until it moves on' : '');
+  $('last').textContent = '';
+  stepStart = performance.now();
+  lastEventAt = 0;
+}
+
+function record(info, isRepeat) {
+  if (done) return;
+  const r = results[index];
+  const now = performance.now();
+  if (!r.first) {
+    r.first = info;
+    r.downAt = now;
+  } else if (isRepeat) {
+    r.repeats++;
+  } else {
+    r.extra++;
+  }
+  lastEventAt = now;
+  $('last').textContent = '✔ got: ' + info;
+}
+
+function next() {
+  index++;
+  if (index >= STEPS.length) finish();
+  else showStep();
+}
+
+function tick() {
+  if (done) return;
+  const now = performance.now();
+  const s = STEPS[index], r = results[index];
+  let progress;
+  if (!r.first) {
+    progress = (now - stepStart) / NOTHING_AFTER_MS;
+    if (progress >= 1) { log('#' + (index + 1) + ' nothing'); next(); }
+  } else if (s.hold) {
+    progress = (now - r.downAt) / HOLD_MAX_MS;
+    if ((r.upAt && now - r.upAt > QUIET_MS) || progress >= 1) next();
+  } else {
+    progress = 1;
+    if (now - lastEventAt > QUIET_MS) next();
+  }
+  $('fill').style.width = Math.min(100, progress * 100) + '%';
+  requestAnimationFrame(tick);
+}
+
+window.addEventListener('keydown', e => {
+  e.preventDefault();
+  log('down ' + describe(e) + (e.repeat ? ' (repeat)' : ''));
+  const r = results[index];
+  const isRepeat = e.repeat || (r && r.first && r.firstCode === e.code + '|' + e.keyCode && !r.upAt);
+  if (r && !r.first) r.firstCode = e.code + '|' + e.keyCode;
+  record(describe(e), isRepeat);
+}, true);
+
+window.addEventListener('keyup', e => {
+  e.preventDefault();
+  log('up   ' + describe(e));
+  const r = results[index];
+  if (!done && r && r.first && !r.upAt) { r.upAt = performance.now(); lastEventAt = r.upAt; }
+}, true);
+
+// Back goes to "browser back" instead of being a key: keep a history entry to catch it.
+// Chrome ignores entries added without a key press, so (re)arm it on every key press.
+let armed = false;
+window.addEventListener('keydown', () => {
+  if (!armed) { try { history.pushState({ trap: 1 }, ''); armed = true; } catch (_) {} }
+}, true);
+window.addEventListener('popstate', () => {
+  armed = false;
+  log('browser Back (popstate)');
+  record('browser Back (no key)', false);
+  const r = results[index];
+  if (r && !r.upAt) r.upAt = performance.now();
+});
+
+// OK might arrive as a click / pointer instead of a key.
+['click', 'pointerdown'].forEach(type => window.addEventListener(type, e => {
+  log(type + ' (' + (e.pointerType || 'click') + ')');
+  record(type + ' (' + (e.pointerType || '') + ')', false);
+}, true));
+
+function finish() {
+  done = true;
+  $('test').style.display = 'none';
+  $('summary').style.display = 'block';
+  const half = Math.ceil(STEPS.length / 2);
+  let html = '';
+  for (let col = 0; col < 2; col++) {
+    html += '<table><tr><th>#</th><th>Button</th><th>key | code | keyCode</th><th>Hold</th></tr>';
+    for (let i = col * half; i < Math.min(STEPS.length, (col + 1) * half); i++) {
+      const s = STEPS[i], r = results[i];
+      const name = s.ask.replace(/^(\S+ )?(Press|HOLD) (the )?/, '').replace(/ for 2 seconds/, ' (hold)');
+      let got, hold = '';
+      if (!r.first) got = '<td class="none">nothing</td>';
+      else got = '<td class="ok">' + r.first.replace(/</g, '&lt;') + (r.extra ? ' +' + r.extra : '') + '</td>';
+      if (s.hold && r.first) {
+        hold = r.repeats + ' rep, ' + (r.upAt ? 'up after ' + Math.round(r.upAt - r.downAt) + 'ms' : 'no keyup');
+      }
+      html += '<tr><td>' + (i + 1) + '</td><td>' + name + '</td>' + got + '<td>' + hold + '</td></tr>';
+    }
+    html += '</table>';
+  }
+  $('cols').innerHTML = html;
+}
+
+document.body.focus();
+showStep();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
