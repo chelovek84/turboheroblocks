@@ -1,6 +1,6 @@
 'use strict';
 /*
- * The worlds. Each is a real place, built from map data by tools/maps/build_map.py into
+ * The worlds. Each is a real place, built from map data by tools/maps/build_map.js into
  * js/maps/<id>.js and turned into blocks by js/mapworld.js. To add a place, run the tool for a new
  * area and add an entry here: saving and the world chooser pick it up (the 🗺️ World button
  * only shows when there is more than one world). Each world has its own save.
@@ -14,14 +14,15 @@
  *   clouds       how many clouds float by
  *   dayNight     has day and night (js/daynight.js)
  *   map          the map data (size, ground, streets, buildings, trees, start point, parked cars)
+ *   firstMap     [sizeX, sizeZ, originX, originZ] of the map in saves that don't say (js/save.js migrateSave)
  */
 
 const WORLD_THEMES = [
   {
-    id: 'nornork', name: 'Nor Nork 8 & 9', icon: '🏙️', about: 'Real streets of Nor Nork, Yerevan',
+    id: 'nornork', name: 'Nor Nork 7, 8 & 9', icon: '🏙️', about: 'Real streets of Nor Nork, Yerevan',
     credit: 'Map © OpenStreetMap contributors',
     sky: [0.56, 0.80, 0.98], fogNear: 34, fogFar: 92, gravity: 28, clouds: 14, dayNight: true,
-    map: MAP_NORNORK,
+    map: MAP_NORNORK, firstMap: [400, 256, 0, 0],
   },
 ];
 

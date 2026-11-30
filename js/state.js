@@ -134,10 +134,10 @@ function placeOrbRandomly(orb) {
   orb.respawnTimer = 0;
 }
 
-/** Eleven Hero Power Orbs in random spots (some on rooftops: fly up to get them). */
+/** Fifteen Hero Power Orbs in random spots (some on rooftops: fly up to get them). */
 function spawnOrbs() {
   orbs.length = 0;
-  for (let i = 0; i < 11; i++) {
+  for (let i = 0; i < 15; i++) {
     const orb = { phase: i * 1.7 };
     placeOrbRandomly(orb);
     orbs.push(orb);

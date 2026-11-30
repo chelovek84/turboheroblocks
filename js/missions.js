@@ -30,8 +30,9 @@ const MISSIONS = [
   { icon: '💕', text: 'Pat your pet', event: 'petPatted', goal: 3 },
   { icon: '🚗', text: 'Take your pet for a drive', event: 'petRide', reward: { car: 7 } },
   { icon: '🗺️', text: 'Drive to Minsk Street', event: 'streetVisited', when: s => s.driving && /Minsk/.test(s.en), reward: { car: 6 } },
-  { icon: '🏁', text: 'Drive all the way around Nor Nork (Vilnius + Minsk)', event: 'lap' },
-  { icon: '⏱️', text: 'Drive around Nor Nork in under 65 seconds', event: 'lap', when: l => l.time < 65, reward: { car: 8 } },
+  { icon: '🏁', text: 'Drive all the way around Nor Nork (Vilnius + Minsk)', event: 'lap', when: l => l.ring === 'n89' },
+  { icon: '⏱️', text: 'Drive around Nor Nork in under 65 seconds', event: 'lap', when: l => l.ring === 'n89' && l.time < 65, reward: { car: 8 } },
+  { icon: '🚒', text: 'Drive all the way around the 7th block', event: 'lap', when: l => l.ring === 'n7', reward: { car: 9 } },
 ];
 
 const MISSION_REWARD_DELAY_MS = 1900;  // the reward toast follows the "mission complete" toast

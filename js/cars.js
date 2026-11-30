@@ -204,8 +204,30 @@ const CAR_TYPES = [
       solid('red', -0.85, 0.6, 1.75, 0.85, 0.68, 1.79),       // tail lights
     ],
   },
-
-
+  {
+    name: 'Fire Rescue Truck', icon: '🚒', color: [0.88, 0.1, 0.08], speed: 1.1, wheels: 'normal', lift: 0,
+    parts: [  // red cab, silver shutters, ladder on the roof, flashing orange/blue lights
+      solid('body', -0.92, 0.3, -1.95, 0.92, 0.9, 1.85),      // chassis
+      solid('body', -0.9, 0.9, -1.95, 0.9, 1.5, -0.7),        // cab
+      solid('glass', -0.78, 0.98, -1.98, 0.78, 1.42, -1.94),  // windscreen
+      solid('glass', -0.92, 1.0, -1.75, 0.92, 1.4, -0.95),    // side windows
+      solid('body', -0.9, 0.9, -0.62, 0.9, 1.4, 1.85),        // equipment body
+      solid('hub', -0.93, 0.72, -0.45, 0.93, 1.25, 0.55),     // silver shutters
+      solid('hub', -0.93, 0.72, 0.7, 0.93, 1.25, 1.7),
+      solid('white', -0.94, 0.5, -1.9, 0.94, 0.6, 1.8),       // white stripe
+      solid('hub', -0.42, 1.5, -1.1, -0.32, 1.6, 1.95),       // ladder rails
+      solid('hub', 0.32, 1.5, -1.1, 0.42, 1.6, 1.95),
+      ...[-0.8, -0.3, 0.2, 0.7, 1.2, 1.7].map(z => solid('hub', -0.34, 1.52, z - 0.05, 0.34, 1.58, z + 0.05)),  // rungs
+      solid('dark', -0.45, 1.4, 1.3, 0.45, 1.5, 1.5),         // ladder rest
+      solid('dark', -0.8, 1.5, -1.6, 0.8, 1.55, -1.3),        // light bar base
+      flasher(0, [1, 0.45, 0.05], -0.8, 1.54, -1.62, -0.1, 1.72, -1.28),
+      flasher(1, [0.15, 0.35, 1], 0.1, 1.54, -1.62, 0.8, 1.72, -1.28),
+      solid('white', -0.8, 0.62, -1.99, -0.45, 0.76, -1.95),  // headlights
+      solid('white', 0.45, 0.62, -1.99, 0.8, 0.76, -1.95),
+      light([0.3, 0.3, 0.25], -0.82, 0.6, -2.02, 0.82, 0.78, -1.94),
+      solid('gold', -0.85, 0.62, 1.85, 0.85, 0.7, 1.89),      // tail lights
+    ],
+  },
 ];
 
 /** A valid car type index (old saves, bad data → the truck). */

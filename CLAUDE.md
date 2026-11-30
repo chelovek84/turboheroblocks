@@ -1,7 +1,7 @@
 # TurboHero Blocks — project notes
 
 A WebGL 1.0 voxel sandbox game for **kids who love superheroes and electric cars**, set in a **real
-neighbourhood: Nor Nork 8th + 9th microdistricts, Yerevan**, built from OpenStreetMap data, Minecraft-style.
+neighbourhood: Nor Nork 7th + 8th + 9th microdistricts, Yerevan**, built from OpenStreetMap data, Minecraft-style.
 Public repo: keep it free of personal details (see `CLAUDE.local.md`, which is git-ignored, for private context).
 `index.html` (markup) + `css/` + `js/` (small classic scripts) + `js/maps/nornork.js` (generated map data).
 There are no runtime dependencies, no build step, no asset files and no network requests. Open `index.html` in
@@ -10,7 +10,7 @@ Chrome or Firefox to play (works from `file://`).
 ## Hard constraints (do not break)
 - **No build step, zero external requests.** No CDNs, fonts, images or audio files. Textures are drawn procedurally
   into a 512×16 canvas atlas; all sound is synthesized with Web Audio. Map data is pre-converted by a developer tool
-  (`tools/maps/build_map.py`) into a JS file; the game never downloads anything.
+  (`tools/maps/build_map.js`) into a JS file; the game never downloads anything.
 - **Only the real world.** The user asked to keep only the real map (the generated Green Hills / Desert / Snow / Moon
   worlds were removed on 2026-11-27). Animals are only dogs (bark, chase cats) and cats (run from dogs).
 - **Look: Minecraft-style blocks, light on the GPU.** Buildings are solid block boxes, one block per floor, with a
@@ -44,11 +44,11 @@ Chrome or Firefox to play (works from `file://`).
 | `js/config.js` | Current world size (`let WORLD_X/Z/HEIGHT`, `CHUNKS_X/Z`; set by `setWorldSize`), `BLOCK.*` ids, `BLOCK_NAMES`, `TILE.*` atlas tiles, `BLOCK_TEXTURES` ([top,bottom,side]), `IS_CUTOUT`, `IS_GLOWING`, fog defaults, tuning tables: `PLAYER_SIZE`, `PLAYER_MOVE`, `CAR_TUNING`, `CAR_COLORS` (random paint for summons). |
 | `js/util.js` | `$`, `clamp`, `randSpread`, `mulberry32`, `hash2`, `valueNoise`, `forwardOf(yaw)`, `rightOf(yaw)`. |
 | `js/events.js` | `events.on(name, fn)` / `events.emit(name, data)`, with the list of every game event. |
-| `js/maps/nornork.js` | **Generated** by `tools/maps/build_map.py` (don't edit): `MAP_NORNORK` = size, RLE+base64 column layers (ground, surface, wall, top, street), `streets` [hy, en], `pois` [icon, hy, en, x, z], `trees`, `start` {x, z, yaw}, parked `cars`. |
-| `js/worlds.js` | `WORLD_THEMES` registry (one entry: 🏙️ Nor Nork 8 & 9; sky, fog distance, gravity, clouds, dayNight, credit, map). `worldTheme`, `findWorldTheme`. |
+| `js/maps/nornork.js` | **Generated** by `tools/maps/build_map.js` (don't edit): `MAP_NORNORK` = size, RLE+base64 column layers (ground, surface, wall, top, street), `streets` [hy, en], `pois` [icon, hy, en, x, z], `trees`, `start` {x, z, yaw}, parked `cars`. |
+| `js/worlds.js` | `WORLD_THEMES` registry (one entry: 🏙️ Nor Nork 7, 8 & 9; sky, fog distance, gravity, clouds, dayNight, credit, map). `worldTheme`, `findWorldTheme`. |
 | `js/textures.js` | Paints the atlas tiles (20 of 32; new tiles go at the END so older tiles keep their random pixels), incl. window walls: panel, tuff, plaster, roof. `tileAverageColors`, `blockParticleColor`. |
 | `js/world.js` | `world` Uint8Array, `blockIndex(x,y,z)=(y*WORLD_Z+z)*WORLD_X+x`, `setWorldSize` (reallocates; old chunk buffers via `chunksRetired`), `getBlock`, `isSolid` (out of bounds = solid), `setBlock` (records `edits`, marks chunks dirty), `setBlockRaw`, `chunks`, `surfaceY`, `raycast`. |
-| `js/laps.js` | Ring-road laps: progress = angle turned around `map.ring` centre while on a ring street (shortcuts don't count), `lap` event, `progress.bestLap`, `lapText` (car panel). `keepCarInside`: a car that somehow gets over the hedge is put back on the road. |
+| `js/laps.js` | Ring-road laps, timed per ring of `map.rings` (`ringAt`): progress = angle turned around its centre while on its streets (shortcuts don't count; changing ring starts over), `lap` event `{ring, time, record}`, `progress.bestLap` (main ring `n89`) / `bestLaps` (others), `lapText` (car panel). `keepCarInside`: a car that somehow gets over the hedge is put back on the road. |
 | `js/mapworld.js` | `generateWorld(seed)` → `generateMapWorld` (decode layers; stone/dirt/surface columns, buildings as wall blocks up to `top`, `growTree`), `homePoint()` (start + R/🏠), `updatePlace` (street + nearest place, emits `streetVisited` / `placeVisited`), `placeText` (HUD 📍 line, Armenian / English), `isMapGrass`, `isPlayArea` (inside the ring: not the hedge / scenery). |
 | `js/math3d.js` | `perspective`, `viewFrom(eye, forward)`, `multiply` (column-major). |
 | `js/shaders.js` | GLSL: world (textured, alpha-test, baked shade, fog, `uLight`) and colour (vertex colour + `uXf` + `uAlpha` + `uLight`). |
@@ -56,16 +56,16 @@ Chrome or Firefox to play (works from `file://`).
 | `js/batch.js` | `Batch`, `opaqueBatch`/`glowBatch`, `setTransform(x,y,z,yaw,pitch)`, `resetTransform`, `pushBox`. |
 | `js/renderer.js` | `initRenderer`, `rebuildChunk` (buffers created lazily), `render` (sky/light from daynight, chunks culled by the world's fog distance → opaque batch → outline → additive glow). |
 | `js/audio.js` | `initAudio` (on the PLAY gesture), motor hum, `setMuted`, `playTone`/`playNoise`, `SFX.*`. |
-| `js/state.js` | `player`, `cars`, `orbs`, `particles`, `beams`, `clouds`, `litTNT`, `game` (time, paused, started, touchMode, remoteMode, dayTime, …), `cooldowns`, `camera`, `keys`, `dpad`, `remote`, `isForwardHeld()`…, `byInput(keyboard, touch, remote)`, `makeCar`, `spawnStarterCars` (map's parked cars), `spawnOrbs` (11 random), `spawnClouds`, `spawnParticle`. |
+| `js/state.js` | `player`, `cars`, `orbs`, `particles`, `beams`, `clouds`, `litTNT`, `game` (time, paused, started, touchMode, remoteMode, dayTime, …), `cooldowns`, `camera`, `keys`, `dpad`, `remote`, `isForwardHeld()`…, `byInput(keyboard, touch, remote)`, `makeCar`, `spawnStarterCars` (map's parked cars), `spawnOrbs` (15 random), `spawnClouds`, `spawnParticle`. |
 | `js/physics.js` | `boxHitsBlocks`, `moveEntity` (substeps, auto-step 1 block), `carHitsBlocks`, `moveCar`, `blockOverlapsCar`. |
 | `js/gameplay.js` | `setHeroMode`, `enterCar`/`exitCar`, `summonEV`, `goHome` (→ `homePoint`), TNT, `heroBlast`, `breakBlock`/`placeBlock`, `interact` (E), `jumpPressed`, `toggleMute`. |
 | `js/update.js` | `updatePlayer`, `updateCar` (+ pads, per-type speed), TNT/particles/orbs, `updateCamera`, `update(dt)` (emits `update`, autosave every 5 s). |
-| `js/cars.js` | `CAR_TYPES` registry: 0 truck, 1 sports EV, 2 roadster (starters), 3 Police Patrol EV, 4 Mega Monster Truck, 5 Rocket Racer, 6 Golden Hero Supercar, 7 Pet Rescue Van, 8 Yerevan Taxi. `CAR_WHEELS`, `CAR_PALETTE`, `solid`/`light`/`flasher`, `validCarType`. |
-| `js/creatures.js` | `CREATURE_TYPES`: 0 🐶 Dog (barks at people, `chases` cats a bit slower than they run), 1 🐱 Cat (`fears` dogs, flees). `spawnCreatures` (30 on open grass), `wildSteering`, `bumpByCars` (bounce, never harmed). Own seeded `creatureRandom`, never `Math.random`. |
+| `js/cars.js` | `CAR_TYPES` registry: 0 truck, 1 sports EV, 2 roadster (starters), 3 Police Patrol EV, 4 Mega Monster Truck, 5 Rocket Racer, 6 Golden Hero Supercar, 7 Pet Rescue Van, 8 Yerevan Taxi, 9 Fire Rescue Truck. `CAR_WHEELS`, `CAR_PALETTE`, `solid`/`light`/`flasher`, `validCarType`. |
+| `js/creatures.js` | `CREATURE_TYPES`: 0 🐶 Dog (barks at people, `chases` cats a bit slower than they run), 1 🐱 Cat (`fears` dogs, flees). `spawnCreatures` (42 on open grass), `wildSteering`, `bumpByCars` (bounce, never harmed). Own seeded `creatureRandom`, never `Math.random`. |
 | `js/models.js` | `drawParts`, `drawCar` (+ headlight beams at night), `drawCreature`, `drawSky` (stars at night, sun, moon), `drawOrb`, `drawBeam`, `buildEntityBatches`. |
 | `js/hud.js` | `showToast`, `initHUD`, `selectSlot`, `updateHUD` (mission box, 📍 place line, prompts; cached DOM writes). |
-| `js/save.js` | One save per world (`worldSaveKey(id)` = `SAVE_KEY-world-<id>`), `CURRENT_WORLD_KEY`, `loadCurrentWorld`, `switchWorld`, `saveGame`/`loadSave` (format at the top), `startWorld(save)`, `newWorld`. |
-| `js/progress.js` | Player progress (`PROGRESS_KEY`, v2; survives New World): `mission`, `count`, unlocked `cars`, `pet`, `timeMode`, `bestLap`; v1 data is migrated (missions restart, cars kept, pets other than the cat become a dog). |
+| `js/save.js` | One save per world (`worldSaveKey(id)` = `SAVE_KEY-world-<id>`), `CURRENT_WORLD_KEY`, `loadCurrentWorld`, `switchWorld`, `saveGame`/`loadSave` (format at the top), `migrateSave` (moves builds/player/cars when the map has grown; keeps a `-before-…` copy), `startWorld(save)`, `newWorld`. |
+| `js/progress.js` | Player progress (`PROGRESS_KEY`, v2; survives New World): `mission`, `count`, unlocked `cars`, `pet`, `timeMode`, `bestLap`, `bestLaps`; v1 data is migrated (missions restart, cars kept, pets other than the cat become a dog). |
 | `js/missions.js` | `MISSIONS` (event or check, goal, `when`, reward car), `completeMission`, `missionText`, `progressSummary`. |
 | `js/pets.js` | `nearbyInteraction`, `befriend` (adopt / pat), `petSteering`, pet rides on the car roof, kept in `progress.pet`. |
 | `js/daynight.js` | 10-minute day (`DAY_LENGTH` 600 s), `nightAmount`, `skyColor`, `dayLight`, `skyBodies`, announcements, Auto / Always day / Always night (`#timeBtn`). Time of day saved per world (`t`). |
@@ -74,11 +74,17 @@ Chrome or Firefox to play (works from `file://`).
 | `js/remote.js` | TV remote mode: `handleRemoteKeyDown/Up`, `okPressed` (`carAhead`, animals, jump), hold-to-repeat build, `updateRemote` (turn, look, auto-level), Back → pause (`armBackButton`). |
 | `js/menu.js` | Every load: mode chooser (TV / PC / Touch) → controls guide → PLAY. Guide = pause screen (G/Esc, Back, ❓/⏸) with progress line, KEEP PLAYING, 🗺️ World (hidden while there is one world), 🌗 Day & night, New World, Change controls. `handleMenuKey` makes every menu remote-friendly. |
 | `js/main.js` | Boot: `initRenderer`, `init*` (input, touch, menu, remote, mapworld, missions, creatures, pets, daynight), `loadCurrentWorld`, `startWorld(loadSave())`, `showModeChooser()`, rAF loop. |
-| `tools/maps/build_map.py` | Developer tool (Python 3 + optional PIL for `--preview`): OSM + SRTM → `js/maps/<id>.js`. Raw data kept in `tools/maps/<id>/osm.json`, `elevation.json`; `--download` refreshes them (be gentle with the public servers). |
+| `tools/maps/build_map.js` | Developer tool (plain Node, no packages; `buildMap` is pure: no files or network): OSM + SRTM → `js/maps/<id>.js`. Raw data kept in `tools/maps/<id>/osm.json`, `elevation.json`; `--download` refreshes them (be gentle with the public servers). |
 
-## The map (Nor Nork 8 & 9)
-- **The world is the inside of the real ring road**: Vilnius St + Minsk St go all the way around both districts
-  (7 OSM ways listed in `MAPS['nornork']['ring']`, ~900 blocks ≈ 3.6 km). You can drive round and round.
+## The map (Nor Nork 7, 8 & 9)
+- **7th block**: a second ring (`n7`, ~450 blocks: Hunan Avetisyan + Davit Bek's inner carriageway) joined to the main
+  ring (`n89`) by a hedged connector (Vilnius St, way 663238571). Its terrain comes from the same tool config.
+- **Never change `bbox` in `MAPS`**: it fixes the block grid. Saves store raw block indices; `map.origin` says where
+  column (0, 0) lies on the grid and `migrateSave` shifts old saves. Grow the map with `extraNorth` (other directions
+  would need similar options); the old area must stay in the same place, at the same heights.
+- No tree stands on a road or within reach of a ring / connector road (OSM has trees on medians).
+- **The main ring is the inside of the real ring road**: Vilnius St + Minsk St go all the way around both districts
+  (7 OSM ways listed in `MAPS.nornork.rings`, ~900 blocks ≈ 3.6 km). You can drive round and round.
   - The ring road is widened to 6 blocks; its height profile is smoothed (moving average + max 0.25 block per block)
     and the ground within 8 blocks is eased toward it, so there are no steps at speed.
   - A **hedge** (leaves, 2 blocks thick, 3 high) runs just outside the road; outside it is scenery: real buildings and
@@ -87,23 +93,23 @@ Chrome or Firefox to play (works from `file://`).
   - Nothing is built on the ring road (buildings that would poke into the wider road are cut), and there are no boost
     pads within 20 blocks of a sharp corner (> 40°). Sharpest corners: 87°, 73°, 67° (north-east part).
   - Autopilot lap times: ~55–70 s at normal speed, ~37–46 s with turbo (the fast-lap mission asks for < 65 s).
-- Area: bbox 40.1690–40.1778 N, 44.5582–44.5770 E (OSM relations 18448971 = 9th, 18448970 = 8th) → **400×256 blocks,
-  48 high** (the ring + scenery fill it). Scale: 1 block = 4 m on the ground, 1 block per floor, 1 block = 5 m of
+- Area: bbox 40.1690–40.1778 N, 44.5582–44.5770 E (OSM relations 18448971 = 9th, 18448970 = 8th, 18448969 = 7th)
+  + 96 blocks north → **400×336 blocks, 48 high** after cropping. Scale: 1 block = 4 m on the ground, 1 block per floor, 1 block = 5 m of
   elevation (y = 4 at 1240 m).
 - Buildings: floors from `building:levels` (else a guess from type/size); walls: panel (≥ 5 floors or apartments),
   tuff (schools, houses, small buildings), yellow plaster (kindergartens), steel (garages, shops, industrial). Each
   building stands on the lowest ground under it.
 - Streets: asphalt widths by class (primary 5 … service 2 blocks), footpaths/steps as stone sidewalks; parking lots get
   a 3×4 ⚡ charger pad; big streets get a 🚀 boost pad every 70 blocks (none near the start / parked cars / sharp
-  corners); ~1350 trees (OSM trees + courtyards).
-- Start: `MAPS['nornork']['start']` in the tool: an OSM node (now **HayPost 0059, node 2273546159, by Vilnius St 95**;
+  corners); ~1650 trees (OSM trees + courtyards).
+- Start: `MAPS.nornork.start` in the tool: an OSM node (now **HayPost 0059, node 2273546159, by Vilnius St 95**;
   OSM has a second "HayPost 0059" node by Vilnius St 6, which is NOT the one) or a building address. With
-  `on_street` the player stands on that street (Vilnius) right in front of it, facing it; otherwise on open ground
+  `onStreet` the player stands on that street (Vilnius) right in front of it, facing it; otherwise on open ground
   next to it. The three starter cars park 8–22 blocks along the street. The HayPost is across the road, behind the
   hedge (scenery). The HUD shows the street and the nearest school / kindergarten / shop / playground / bus stop in
   Armenian and English.
-- To change the area, the ring or the start: edit `MAPS` in `tools/maps/build_map.py`, run it with `--download` (new
-  area) or without (same data), check with `--preview out.png`. The exported `ring.origin` is the crop offset.
+- To change the area, the ring or the start: edit `MAPS` in `tools/maps/build_map.js`, run it with `--download` (new
+  area) or without (same data), check with `--preview out.png`. `map.origin` is the crop offset.
 
 ## Gameplay reference
 - Blocks 1–9 (hotbar): Grass, Asphalt Road, Stone, Steel Cyber Panel, Red Hero Brick, Glass, EV Supercharger,
@@ -121,7 +127,8 @@ Chrome or Firefox to play (works from `file://`).
 5 Hero Mode · 6 fly higher than the rooftops (y > 40) · 7 three orbs → 🚙 Mega Monster Truck · 8 go to a school ·
 9 find a playground · 10 drive to a supermarket → 🚀 Rocket Racer · 11 place 15 blocks · 12 make a dog or cat your
 pet · 13 pat your pet 3× · 14 take your pet for a drive → 🚑 Pet Rescue Van · 15 drive to Minsk Street → 🏆 Golden
-Hero Supercar · 16 drive all the way around Nor Nork · 17 a lap under 65 s → 🚕 Yerevan Taxi. Afterwards the HUD
+Hero Supercar · 16 drive all the way around Nor Nork (main ring only) · 17 a lap under 65 s → 🚕 Yerevan Taxi ·
+18 drive all the way around the 7th block → 🚒 Fire Rescue Truck. Afterwards the HUD
 shows "beat your best lap". Special cars are a bit faster (`speed` 1.05–1.2, monster truck 0.95), always in their signature colour.
 
 ## How to grow the game
@@ -170,7 +177,7 @@ up/down while flying), 🔴 break, 🟢 build (hold repeats), 🟡 Hero (horn + 
    844×390 phone, 960×540 TV browser. `--disable-webgl` tests the error path. Pass an Android `--user-agent` to test TV
    behaviour (dispatch `KeyboardEvent`s with `key: 'ColorF0Red'` etc. and an empty `code`).
 - Ring check: an autopilot that steers toward a point 3 samples ahead on the ring centre line (rebuild it from the OSM
-  ways minus `ring.origin`), eases off before bends and reverses when stuck; expect laps to be counted, no stops
+  ways minus `map.origin`; `buildMap().roads` has them ready), eases off before bends and reverses when stuck; expect laps to be counted, no stops
   > 1 s, the car never outside `isPlayArea`.
 - A good end-to-end check: play through all the missions by teleporting the car/player to real spots (find a charger /
   boost block with `surfaceY` scans, streets via `mapLayers.street`, places via `MAP_NORNORK.pois`).
@@ -193,6 +200,8 @@ up/down while flying), 🔴 break, 🟢 build (hold repeats), 🟡 Hero (horn + 
   (widened, smoothed ring road; hedge border; scenery behind it), lap timing (`js/laps.js`), 2 lap missions,
   🚕 Yerevan Taxi reward. Confirmed to run well on an HD 6670-class PC.
 - 2026-11-28: Published as a public GitHub repo (cleaned single-commit history; README, LICENSE).
+- 2026-11-30: 7th block added (second ring + connector, per-ring laps, save migration, mission 18 + 🚒); the map tool was ported from
+  Python to JavaScript (`build_map.js`; output on the old data identical to the Python version, which was removed).
 
 ## Ideas not yet done
 - More real places (school area, grandparents' village…) via the tool, pet tricks/names, a hero sidekick, car paint

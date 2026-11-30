@@ -10,7 +10,8 @@
  *   cars,      // unlocked non-starter car type indices
  *   pet,       // CREATURE_TYPES index of the pet (js/pets.js), −1 = none
  *   timeMode,  // 'auto' | 'day' | 'night' (js/daynight.js)
- *   bestLap,   // seconds for a lap of the ring road (js/laps.js), 0 = none
+ *   bestLap,   // seconds for a lap of the main ring road (js/laps.js), 0 = none
+ *   bestLaps,  // the same for the other rings: { ring id: seconds }
  * }
  */
 
@@ -22,6 +23,7 @@ const progress = {
   cars: [],
   pet: -1,         // CREATURE_TYPES index of the player's pet, −1 = none
   bestLap: 0,      // seconds for a lap of the ring road (js/laps.js), 0 = none yet
+  bestLaps: {},    // the same for the other rings: { ring id: seconds }
   timeMode: 'auto',// 'auto' | 'day' | 'night' (js/daynight.js)
   newCars: [],     // unlocked but not summoned yet: the next summons give these first (not saved)
 };
@@ -36,6 +38,9 @@ function loadProgress() {
     }
     if (Array.isArray(data.cars)) progress.cars = data.cars.filter(t => validCarType(t) === t && t > 0);
     if (data.v === 2 && typeof data.bestLap === 'number' && data.bestLap > 0) progress.bestLap = data.bestLap;
+    if (data.bestLaps && typeof data.bestLaps === 'object') {
+      for (const id in data.bestLaps) if (data.bestLaps[id] > 0) progress.bestLaps[id] = +data.bestLaps[id];
+    }
     if (Number.isInteger(data.pet) && data.pet >= 0) {
       // v1 had more animals: its cat (index 8) is a cat now, every other pet becomes a dog.
       progress.pet = data.v === 2 ? Math.min(data.pet, CREATURE_TYPES.length - 1) : data.pet === 8 ? 1 : 0;
@@ -49,7 +54,7 @@ function loadProgress() {
 function saveProgress() {
   try {
     localStorage.setItem(PROGRESS_KEY, JSON.stringify({
-      v: 2, mission: progress.mission, count: progress.count, cars: progress.cars, pet: progress.pet, timeMode: progress.timeMode, bestLap: progress.bestLap,
+      v: 2, mission: progress.mission, count: progress.count, cars: progress.cars, pet: progress.pet, timeMode: progress.timeMode, bestLap: progress.bestLap, bestLaps: progress.bestLaps,
     }));
   } catch (e) {
     // storage full or blocked: progress just isn't kept

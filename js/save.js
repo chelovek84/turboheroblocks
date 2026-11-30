@@ -14,6 +14,7 @@
  *   hero, sel, muted,
  *   cars: [[x, y, z, yaw, type, [r, g, b], battery], …],
  *   t,                         // time of day 0…1 (js/daynight.js)
+ *   map: [sizeX, sizeZ, originX, originZ],  // the map it was made on (missing = the theme's firstMap)
  * }
  */
 
@@ -21,6 +22,50 @@ const CURRENT_WORLD_KEY = SAVE_KEY + '-current-world';
 
 function worldSaveKey(id) {
   return SAVE_KEY + '-world-' + id;
+}
+
+/** The layout of the current map: block indices and positions in a save only make sense together with it. */
+function mapLayout() {
+  const map = worldTheme.map;
+  return [map.sizeX, map.sizeZ, map.origin[0], map.origin[1]];
+}
+
+/**
+ * When the map has grown since the save was made, moves everything in it (builds, player, cars) to where
+ * the same real place is now. Nothing the player built is lost; a copy of the old save is kept.
+ */
+function migrateSave(save) {
+  const from = Array.isArray(save.map) && save.map.length === 4 && save.map.every(Number.isInteger) ? save.map : worldTheme.firstMap;
+  const to = mapLayout();
+  if (!from || from.every((v, i) => v === to[i])) return save;
+  try {
+    localStorage.setItem(worldSaveKey(worldTheme.id) + '-before-' + to.join('x'), JSON.stringify(save));
+  } catch (e) {
+    // no room for a copy: carry on
+  }
+  const [sizeX, sizeZ] = from;
+  const dx = from[2] - to[2], dz = from[3] - to[3];
+  if (typeof save.edits === 'string') {
+    save.edits = save.edits.split(',').map(pair => {
+      const [index, id] = pair.split(':');
+      const i = parseInt(index, 36);
+      if (!(i >= 0)) return '';
+      const x = i % sizeX + dx, z = Math.floor(i / sizeX) % sizeZ + dz, y = Math.floor(i / (sizeX * sizeZ));
+      return isInsideWorld(x, y, z) ? blockIndex(x, y, z).toString(36) + ':' + id : '';
+    }).filter(Boolean).join(',');
+  }
+  if (Array.isArray(save.p)) {
+    save.p[0] += dx;
+    save.p[2] += dz;
+  }
+  if (Array.isArray(save.cars)) {
+    for (const c of save.cars) {
+      if (!Array.isArray(c)) continue;
+      c[0] += dx;
+      c[2] += dz;
+    }
+  }
+  return save;
 }
 
 function saveGame() {
@@ -31,6 +76,7 @@ function saveGame() {
     const data = {
       v: 1,
       seed: game.seed,
+      map: mapLayout(),
       edits: editList.join(','),
       p: [round(player.x), round(player.y), round(player.z), round(player.yaw), round(player.pitch)],
       hero: player.hero,
@@ -58,6 +104,7 @@ function loadSave() {
 function startWorld(save) {
   game.seed = save && typeof save.seed === 'number' ? save.seed : (Math.random() * 2147483647) | 0;
   generateWorld(game.seed);  // js/mapworld.js (sets the world size from the map)
+  if (save) save = migrateSave(save);
 
   edits.clear();
   if (save && typeof save.edits === 'string' && save.edits.length) {

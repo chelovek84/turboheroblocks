@@ -1,6 +1,6 @@
 'use strict';
 /*
- * The world: builds the blocks from a real map made by tools/maps/build_map.py (js/maps/*.js,
+ * The world: builds the blocks from a real map made by tools/maps/build_map.js (js/maps/*.js,
  * from OpenStreetMap + SRTM elevation), and tells the HUD (and missions) which street / place
  * is nearby.
  *
@@ -170,7 +170,7 @@ function isMapGrass(x, z) {
   return !mapLayers.wall[i] && mapLayers.surface[i] !== SURF_OUTSIDE && MAP_SURFACE_BLOCKS[mapLayers.surface[i]] === BLOCK.GRASS;
 }
 
-/** True inside the ring (the reachable world), false on the hedge and the scenery beyond it. */
+/** True inside the rings and on the street joining them (the reachable world), false on the hedge and the scenery beyond it. */
 function isPlayArea(x, z) {
   if (!mapLayers) return true;
   x = Math.floor(x);

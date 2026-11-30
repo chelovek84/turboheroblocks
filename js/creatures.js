@@ -19,7 +19,7 @@
  * (creatureRandom), never Math.random(), so the game's random sequence stays replayable.
  */
 
-const CREATURES_PER_MAP = 30;   // half dogs, half cats, on open grass (courtyards, parks)
+const CREATURES_PER_MAP = 42;   // half dogs, half cats, on open grass (courtyards, parks)
 const CREATURE_LEASH = 9;       // wild animals stay this close to home
 const CHASE_RADIUS = 7;         // a dog notices a cat this close…
 const FEAR_RADIUS = 6;          // …and a cat runs from a dog this close
@@ -103,7 +103,7 @@ function makeCreature(type, x, y, z) {
 function spawnCreatures() {
   creatures.length = 0;
   creatureRandom = mulberry32((game.seed ^ 0x5eed) >>> 0);
-  for (let tries = 0; creatures.length < CREATURES_PER_MAP && tries < 600; tries++) {
+  for (let tries = 0; creatures.length < CREATURES_PER_MAP && tries < 1200; tries++) {
     const x = 4 + creatureRandom() * (WORLD_X - 8);
     const z = 4 + creatureRandom() * (WORLD_Z - 8);
     if (!isMapGrass(x, z)) continue;
