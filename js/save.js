@@ -185,11 +185,11 @@ function switchWorld(id) {
   }
   startWorld(loadSave());
   resetHUDCache();
-  showToast(worldTheme.icon + ' Welcome to ' + worldTheme.name + '!', 2500);
+  showToast(worldTheme.icon + ' ' + tr('Welcome to {world}!', { world: tr(worldTheme.name) }), 2500);
 }
 
 function newWorld() {
-  if (!confirm('Start a brand NEW ' + worldTheme.name + ' world?\n\nEverything you built in this world will be erased!')) return;
+  if (!confirm(tr('Start a brand NEW {world} world?\n\nEverything you built in this world will be erased!', { world: tr(worldTheme.name) }))) return;
   try {
     localStorage.removeItem(worldSaveKey(worldTheme.id));
   } catch (e) {
@@ -198,5 +198,5 @@ function newWorld() {
   game.summonCount = 0;
   startWorld(null);
   saveGame();
-  showToast('🌍 A brand new world!');
+  showToast(tr('🌍 A brand new world!'));
 }

@@ -43,7 +43,7 @@ function keyCodeOf(e) {
 function requestPointerLock() {
   try {
     const result = canvas.requestPointerLock && canvas.requestPointerLock();
-    if (result && result.catch) result.catch(() => { $('err').textContent = 'Click PLAY again to start!'; });
+    if (result && result.catch) result.catch(() => { $('err').textContent = tr('Click PLAY again to start!'); });
   } catch (e) {
     // ignore: pointerlockerror shows the message
   }
@@ -61,7 +61,7 @@ function initInput() {
     }
     releaseAllKeys();
   });
-  document.addEventListener('pointerlockerror', () => { $('err').textContent = 'Click PLAY again to start!'; });
+  document.addEventListener('pointerlockerror', () => { $('err').textContent = tr('Click PLAY again to start!'); });
 
   canvas.addEventListener('click', () => {
     if (!game.pointerLocked && game.paused) {

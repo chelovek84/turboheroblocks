@@ -44,12 +44,14 @@ Chrome or Firefox to play (works from `file://`).
 | `js/config.js` | Current world size (`let WORLD_X/Z/HEIGHT`, `CHUNKS_X/Z`; set by `setWorldSize`), `BLOCK.*` ids, `BLOCK_NAMES`, `TILE.*` atlas tiles, `BLOCK_TEXTURES` ([top,bottom,side]), `IS_CUTOUT`, `IS_GLOWING`, fog defaults, tuning tables: `PLAYER_SIZE`, `PLAYER_MOVE`, `CAR_TUNING`, `CAR_COLORS` (random paint for summons). |
 | `js/util.js` | `$`, `clamp`, `randSpread`, `mulberry32`, `hash2`, `valueNoise`, `forwardOf(yaw)`, `rightOf(yaw)`. |
 | `js/events.js` | `events.on(name, fn)` / `events.emit(name, data)`, with the list of every game event. |
+| `js/lang/hy.js` | `LANG_HY`: English text → Armenian. |
+| `js/i18n.js` | `tr(text, parts)`, `language`, `setLanguage` (emits `language`), `data-t` elements in `index.html`, 🌐 `.langBtn` buttons (start screen + guide), `LANG_KEY` storage. `initI18n` runs first in `main.js`. |
 | `js/maps/nornork.js` | **Generated** by `tools/maps/build_map.js` (don't edit): `MAP_NORNORK` = size, RLE+base64 column layers (ground, surface, wall, top, street), `streets` [hy, en], `pois` [icon, hy, en, x, z], `trees`, `start` {x, z, yaw}, parked `cars`. |
 | `js/worlds.js` | `WORLD_THEMES` registry (one entry: 🏙️ Nor Nork 7, 8 & 9; sky, fog distance, gravity, clouds, dayNight, credit, map). `worldTheme`, `findWorldTheme`. |
 | `js/textures.js` | Paints the atlas tiles (20 of 32; new tiles go at the END so older tiles keep their random pixels), incl. window walls: panel, tuff, plaster, roof. `tileAverageColors`, `blockParticleColor`. |
 | `js/world.js` | `world` Uint8Array, `blockIndex(x,y,z)=(y*WORLD_Z+z)*WORLD_X+x`, `setWorldSize` (reallocates; old chunk buffers via `chunksRetired`), `getBlock`, `isSolid` (out of bounds = solid), `setBlock` (records `edits`, marks chunks dirty), `setBlockRaw`, `chunks`, `surfaceY`, `raycast`. |
 | `js/laps.js` | Ring-road laps, timed per ring of `map.rings` (`ringAt`): progress = angle turned around its centre while on its streets (shortcuts don't count; changing ring starts over), `lap` event `{ring, time, record}`, `progress.bestLap` (main ring `n89`) / `bestLaps` (others), `lapText` (car panel). `keepCarInside`: a car that somehow gets over the hedge is put back on the road. |
-| `js/mapworld.js` | `generateWorld(seed)` → `generateMapWorld` (decode layers; stone/dirt/surface columns, buildings as wall blocks up to `top`, `growTree`), `homePoint()` (start + R/🏠), `updatePlace` (street + nearest place, emits `streetVisited` / `placeVisited`), `placeText` (HUD 📍 line, Armenian / English), `isMapGrass`, `isPlayArea` (inside the ring: not the hedge / scenery). |
+| `js/mapworld.js` | `generateWorld(seed)` → `generateMapWorld` (decode layers; stone/dirt/surface columns, buildings as wall blocks up to `top`, `growTree`), `homePoint()` (start + R/🏠), `updatePlace` (street + nearest place, emits `streetVisited` / `placeVisited`), `placeText` (HUD 📍 line, in the current language: `localName`), `isMapGrass`, `isPlayArea` (inside the ring: not the hedge / scenery). |
 | `js/math3d.js` | `perspective`, `viewFrom(eye, forward)`, `multiply` (column-major). |
 | `js/shaders.js` | GLSL: world (textured, alpha-test, baked shade, fog, `uLight`) and colour (vertex colour + `uXf` + `uAlpha` + `uLight`). |
 | `js/mesher.js` | `CUBE_FACES`, `buildChunkMesh`: hidden-face culling, face shade × per-corner AO, AO-based quad flip, road-stripe rotation. |
@@ -132,6 +134,11 @@ Hero Supercar · 16 drive all the way around Nor Nork (main ring only) · 17 a l
 shows "beat your best lap". Special cars are a bit faster (`speed` 1.05–1.2, monster truck 0.95), always in their signature colour.
 
 ## How to grow the game
+- **New text:** every text the player sees goes through `tr('English {x}', { x })` or `byInput(…)` (which calls `tr`), or is
+  in a `data-t` element; look the terms up in the Armenian Wikipedia first (hy.wikipedia.org: language links
+  and how often a word is used), then add the Armenian to `js/lang/hy.js` (the key is the exact English text / innerHTML). Names are
+  placed so that they need no Armenian case ending. Never compare translated text in code. Armenian is longer: check
+  960×540 and 844×390 (`html[lang="hy"]` rules in the CSS).
 - **New car:** an entry in `CAR_TYPES` (`js/cars.js`); make it a reward with `reward: { car: <index> }` on a mission.
 - **New mission:** an entry in `MISSIONS` (`js/missions.js`): an `event` from `js/events.js` (+ `goal`, `when`) or a
   `check()`. Real places: `placeVisited` (`p.icon`, `p.en`) and `streetVisited` (`s.en`, `s.driving`). Appending at
@@ -202,6 +209,8 @@ up/down while flying), 🔴 break, 🟢 build (hold repeats), 🟡 Hero (horn + 
 - 2026-11-28: Published as a public GitHub repo (cleaned single-commit history; README, LICENSE).
 - 2026-11-30: 7th block added (second ring + connector, per-ring laps, save migration, mission 18 + 🚒); the map tool was ported from
   Python to JavaScript (`build_map.js`; output on the old data identical to the Python version, which was removed).
+
+- 2026-11-30: Armenian / English switch (`js/i18n.js`, `js/lang/hy.js`); the car panel sits above the hotbar on TV screens.
 
 ## Ideas not yet done
 - More real places (school area, grandparents' village…) via the tool, pet tricks/names, a hero sidekick, car paint

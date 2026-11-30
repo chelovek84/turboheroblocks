@@ -23,6 +23,7 @@
  *   explosion     ({ x, y, z, power })
  *   streetVisited ({ hy, en, driving })   the player reached another named street (js/mapworld.js)
  *   placeVisited  ({ icon, hy, en })      the player came near another named place (school, shop…)
+ *   language      (code)                  the language was switched (js/i18n.js)
  *   petAdopted    (creature)              an animal became the player's pet (js/pets.js)
  *   petPatted     (creature)
  *   petRide       (car)                   the pet hopped onto the car the player got into

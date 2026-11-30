@@ -92,9 +92,9 @@ function updateDayNight(dt) {
   game.dayTime = (game.dayTime + dt / DAY_LENGTH) % 1;
   const phase = dayPhase(game.dayTime);
   if (phase !== lastDayPhase && lastDayPhase && progress.timeMode === 'auto' && worldTheme.dayNight) {
-    if (phase === 'sunset') showToast('🌇 The sun is setting…', 2500);
-    if (phase === 'night') showToast('🌙 Night time! Your car lights are on.', 2500);
-    if (phase === 'day') showToast('🌅 Good morning!', 2500);
+    if (phase === 'sunset') showToast(tr('🌇 The sun is setting…'), 2500);
+    if (phase === 'night') showToast(tr('🌙 Night time! Your car lights are on.'), 2500);
+    if (phase === 'day') showToast(tr('🌅 Good morning!'), 2500);
   }
   lastDayPhase = phase;
 }
@@ -104,11 +104,11 @@ function cycleTimeMode() {
   const i = TIME_MODES.indexOf(progress.timeMode);
   progress.timeMode = TIME_MODES[(i + 1) % TIME_MODES.length];
   saveProgress();
-  return TIME_MODE_LABELS[progress.timeMode];
+  return timeModeLabel();
 }
 
 function timeModeLabel() {
-  return TIME_MODE_LABELS[progress.timeMode] || TIME_MODE_LABELS.auto;
+  return tr(TIME_MODE_LABELS[progress.timeMode] || TIME_MODE_LABELS.auto);
 }
 
 function initDayNight() {

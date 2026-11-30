@@ -84,9 +84,9 @@ function releaseAllKeys() {
   remote.buildTimers = {};
 }
 
-/** Picks the keyboard, touch or TV-remote wording for a message. */
-const byInput = (keyboardText, touchText, remoteText = keyboardText) =>
-  (game.remoteMode ? remoteText : game.touchMode ? touchText : keyboardText);
+/** Picks the keyboard, touch or TV-remote wording for a message, in the current language (`parts` as in tr()). */
+const byInput = (keyboardText, touchText, remoteText = keyboardText, parts = undefined) =>
+  tr(game.remoteMode ? remoteText : game.touchMode ? touchText : keyboardText, parts);
 
 // ---------------------------------------------------------------------------
 // Entity constructors

@@ -26,7 +26,7 @@ function setTouchMode(on) {
 
 /** Sets a button's emoji and caption (skips the DOM write if unchanged). */
 function setButtonLabel(button, icon, text) {
-  const html = icon + '<small>' + text + '</small>';
+  const html = icon + '<small>' + tr(text) + '</small>';
   if (button._html === html) return;
   button._html = html;
   button.innerHTML = html;

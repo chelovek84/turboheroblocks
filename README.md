@@ -41,6 +41,7 @@ The controls guide doubles as the pause screen (G, Back or ❓), so the keys are
   pet rescue van, Yerevan taxi, fire truck…).
 - **Hero Mode**: fly, super jumps, energy blast. **Day and night** with headlights and stars.
 - **Pets**: dogs bark and chase cats, cats run away; make one your pet and it rides on your car's roof.
+- **Two languages**: English and Armenian (Հայերեն), switched with the 🌐 button on the start screen or in the guide.
 - **Kid-proof**: no health, no damage, an empty battery just means a slow "eco" mode, 🏠 always takes you back
   to the start, and everything is saved automatically in the browser.
 

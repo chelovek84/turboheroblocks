@@ -77,17 +77,17 @@ function updateLaps() {
   lap.angle -= Math.sign(lap.angle) * Math.PI * 2;  // the next lap starts right away
   lap.start = game.time;
   SFX.chime();
-  showToast('🏁 LAP AROUND ' + ring.name.toUpperCase() + '! ' + time.toFixed(1) + ' s' + (record ? '  🏆 NEW RECORD!' : ''), 2600);
+  showToast(tr('🏁 LAP AROUND {ring}! {t} s', { ring: tr(ring.name).toUpperCase(), t: time.toFixed(1) }) + (record ? '  ' + tr('🏆 NEW RECORD!') : ''), 2600);
   events.emit('lap', { ring: ring.id, time, record });
 }
 
 /** For the car panel: the running lap time (on the ring) and the best lap. */
 function lapText() {
   const bestTime = bestLapOf(lap.timing && lap.ring || worldTheme.map.rings[0]);
-  const best = bestTime ? '🏆 Best ' + bestTime.toFixed(1) + ' s' : '';
+  const best = bestTime ? tr('🏆 Best {t} s', { t: bestTime.toFixed(1) }) : '';
   if (player.driving && lap.timing && lap.car === player.driving) {
     const done = Math.min(99, Math.floor(Math.abs(lap.angle) / (Math.PI * 2) * 100));
-    return '🏁 ' + (game.time - lap.start).toFixed(1) + ' s · ' + done + '%' + (best ? '  ' + best : '');
+    return tr('🏁 {t} s · {done}%', { t: (game.time - lap.start).toFixed(1), done }) + (best ? '  ' + best : '');
   }
   return best;
 }
@@ -114,7 +114,7 @@ function keepCarInside(dt) {
   car.speed = 0;
   car.vy = 0;
   carHome.outside = 0;
-  showToast('🌳 Oops, the hedge! Back on the road!', 1600);
+  showToast(tr('🌳 Oops, the hedge! Back on the road!'), 1600);
 }
 
 function initLaps() {

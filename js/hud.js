@@ -102,7 +102,7 @@ function selectSlot(i, showName) {
   hotbarSlots.forEach((slot, k) => slot.classList.toggle('sel', k === game.selectedSlot));
   if (showName === false) return;
   const label = $('blockName');
-  label.textContent = BLOCK_NAMES[game.selectedSlot + 1];
+  label.textContent = tr(BLOCK_NAMES[game.selectedSlot + 1]);
   label.style.opacity = 1;
   clearTimeout(blockNameTimer);
   blockNameTimer = setTimeout(() => { label.style.opacity = 0; }, 1500);
@@ -118,13 +118,13 @@ function updateHUD() {
     const hints = game.remoteMode
       ? (mode === 'drive' ? HINTS_REMOTE_DRIVE : HINTS_REMOTE_WALK)
       : (mode === 'drive' ? HINTS_DRIVE : HINTS_WALK);
-    $('hints').innerHTML = hints.map(([key, what]) => '<span class="chip"><b>' + key + '</b> ' + what + '</span>').join('');
+    $('hints').innerHTML = hints.map(([key, what]) => '<span class="chip"><b>' + tr(key) + '</b> ' + tr(what) + '</span>').join('');
     $('carPanel').style.display = mode === 'drive' ? 'block' : 'none';
     $('cross').style.display = mode === 'drive' ? 'none' : 'block';
   }
 
   const heroText = player.hero
-    ? (player.flying ? '🦸 HERO MODE • ✈️ FLYING' : '🦸 HERO MODE ON')
+    ? tr(player.flying ? '🦸 HERO MODE • ✈️ FLYING' : '🦸 HERO MODE ON')
     : byInput('🙂 Hero Mode: OFF (press H)', '🙂 Hero Mode: OFF (press H)', '🙂 Hero Mode: OFF (press 🟡)');
   if (hudCache.hero !== heroText) {
     hudCache.hero = heroText;
@@ -142,7 +142,7 @@ function updateHUD() {
   const t = game.target;
   if (!car && !game.paused) {
     if (t && t.id === BLOCK.TNT) {
-      prompt = litTNT.has(blockIndex(t.x, t.y, t.z)) ? '💥 RUN!' : byInput('Press E to light the TNT! 💥', 'Tap 💥 Light for the TNT!', 'Press OK to light the TNT! 💥');
+      prompt = litTNT.has(blockIndex(t.x, t.y, t.z)) ? tr('💥 RUN!') : byInput('Press E to light the TNT! 💥', 'Tap 💥 Light for the TNT!', 'Press OK to light the TNT! 💥');
     } else {
       const near = nearbyInteraction(game.remoteMode ? carAhead() : nearestCar());
       if (near && near.kind === 'friend') prompt = friendPrompt(near.creature);
@@ -180,6 +180,6 @@ function updateCarPanel(car) {
   if (car.turboOn) status = '⚡ LUDICROUS TURBO! ⚡';
   else if (car.charging) status = '⚡ SUPERCHARGING ⚡';
   else if (battery < 1) status = '🐢 Eco mode – find a ⚡ charger!';
-  setTextCached('turboTxt', status);
+  setTextCached('turboTxt', tr(status));
   setTextCached('lapTxt', lapText());  // ring laps (js/laps.js)
 }

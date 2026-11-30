@@ -147,8 +147,8 @@ function placeText() {
   const map = worldTheme.map;
   if (!mapLayers) return '';
   const parts = [];
-  if (place.street) parts.push('📍 ' + bilingual(map.streets[place.street - 1][0], map.streets[place.street - 1][1]));
-  if (place.poi) parts.push(place.poi[0] + ' ' + bilingual(place.poi[1], place.poi[2]));
+  if (place.street) parts.push('📍 ' + localName(map.streets[place.street - 1][0], map.streets[place.street - 1][1]));
+  if (place.poi) parts.push(place.poi[0] + ' ' + localName(place.poi[1], place.poi[2]));
   return parts.join('   ');
 }
 
@@ -157,10 +157,9 @@ function initMapWorld() {
   events.on('worldStarted', () => { place.street = 0; place.poi = null; });
 }
 
-/** "Armenian / English" when both exist and differ. */
-function bilingual(hy, en) {
-  if (hy && en && hy !== en) return hy + ' / ' + en;
-  return hy || en;
+/** A real name in the current language (OSM doesn't have every name in both). */
+function localName(hy, en) {
+  return language === 'hy' ? hy || en : en || hy;
 }
 
 /** True if a column's top block is open grass (for placing animals). */

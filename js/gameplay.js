@@ -11,9 +11,9 @@ function setHeroMode(on, quiet) {
   if (quiet) return;
   if (on) {
     SFX.hero();
-    showToast('🦸 HERO MODE ON! Super powers!');
+    showToast(tr('🦸 HERO MODE ON! Super powers!'));
   } else {
-    showToast('🙂 Hero Mode off');
+    showToast(tr('🙂 Hero Mode off'));
   }
 }
 
@@ -46,7 +46,7 @@ function enterCar(car) {
   camera.orbit = 0;
   SFX.door();
   events.emit('carEntered', car);
-  showToast('🚗 ' + CAR_TYPES[car.type].name + '! ' + byInput('Press W to GO!', 'Press ▲ to GO!', '⬆️ = GO!  OK = get out'));
+  showToast('🚗 ' + tr(CAR_TYPES[car.type].name) + '! ' + byInput('Press W to GO!', 'Press ▲ to GO!', '⬆️ = GO!  OK = get out'));
 }
 
 /** Gets out next to the car: right side, left side, behind, then in front, whichever has room. */
@@ -144,7 +144,7 @@ function summonEV() {
       life: 0.7, color: [0.3, 1, 1], size: 0.09, glow: true, gravity: 0, drag: 1,
     });
   }
-  showToast('⚡ Summoned a ' + carType.icon + ' ' + carType.name + '!');
+  showToast(tr('⚡ Summoned a {car}!', { car: carType.icon + ' ' + tr(carType.name) }));
   events.emit('carSummoned', car);
 }
 
@@ -161,7 +161,7 @@ function goHome() {
   player.pitch = 0;
   player.stepOffset = 0;
   SFX.whoosh();
-  showToast('🏠 Back home!');
+  showToast(tr('🏠 Back home!'));
 }
 
 /** Lights a TNT block with a fuse of `fuse` seconds (an already lit one keeps the shorter fuse). */
@@ -338,7 +338,7 @@ function interact() {
   if (t && t.id === BLOCK.TNT) {
     if (!litTNT.has(blockIndex(t.x, t.y, t.z))) {
       igniteTNT(t.x, t.y, t.z, 2.0);
-      showToast('💥 TNT lit! Run away!', 1500);
+      showToast(tr('💥 TNT lit! Run away!'), 1500);
     }
     return;
   }
@@ -368,7 +368,7 @@ function jumpPressed() {
       showToast(byInput('✈️ SUPER FLIGHT! Space = up, C = down', '✈️ SUPER FLIGHT! ⬆️ up, ⬇️ down', '✈️ SUPER FLIGHT! ▲ up, ▼ down'), 1800);
       SFX.whoosh();
     } else {
-      showToast('🦸 Landing mode', 1000);
+      showToast(tr('🦸 Landing mode'), 1000);
     }
     game.lastSpaceTap = 0;
   } else {
@@ -378,5 +378,5 @@ function jumpPressed() {
 
 function toggleMute() {
   setMuted(!muted);
-  showToast(muted ? '🔇 Sound OFF' : '🔊 Sound ON', 1000);
+  showToast(tr(muted ? '🔇 Sound OFF' : '🔊 Sound ON'), 1000);
 }

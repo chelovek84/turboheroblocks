@@ -255,17 +255,18 @@ body.touch #hints, body.touch #heroBadge {
   left: calc(62px + env(safe-area-inset-left));
 }
 
-body.touch #mission {
+body.touch #info {
   top: calc(64px + env(safe-area-inset-top));
   left: calc(8px + env(safe-area-inset-left));
+}
+
+body.touch #mission {
   max-width: 190px;
   font-size: 14px;
   padding: 6px 10px;
 }
 
 body.touch #place {
-  top: calc(118px + env(safe-area-inset-top));
-  left: calc(8px + env(safe-area-inset-left));
   max-width: 230px;
   font-size: 13px;
   padding: 4px 8px;
@@ -432,3 +433,17 @@ body.touch #prompt {
   }
 }
 
+
+/* Armenian words are longer. */
+html[lang="hy"] .tb small, html[lang="hy"] .ts small {
+  font-size: 9.5px;
+  letter-spacing: -.2px;
+}
+
+html[lang="hy"] #tbJump small {
+  font-size: 11px;
+}
+
+html[lang="hy"] body.touch #lapTxt {
+  font-size: 13px;
+}

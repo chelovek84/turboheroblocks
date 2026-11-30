@@ -141,11 +141,19 @@ canvas#c {
   }
 }
 
-/* Current mission (js/missions.js), under the hero badge. */
-#mission {
+/* Mission and place, one under the other (long texts wrap). */
+#info {
   position: absolute;
   top: 78px;
   left: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+/* Current mission (js/missions.js), under the hero badge. */
+#mission {
   max-width: 400px;
   padding: 8px 14px;
   border-radius: 14px;
@@ -158,9 +166,6 @@ canvas#c {
 
 /* Street / nearby place in real-map worlds, under the mission. */
 #place {
-  position: absolute;
-  top: 128px;
-  left: 14px;
   max-width: 460px;
   padding: 6px 12px;
   border-radius: 12px;
@@ -228,7 +233,11 @@ canvas#c {
   border: 3px solid #ffd23f;
   opacity: 0;
   transition: opacity .3s;
-  white-space: nowrap;
+  width: max-content;
+  max-width: 90vw;
+  box-sizing: border-box;
+  text-align: center;
+  z-index: 1;
 }
 
 #prompt {
@@ -243,7 +252,10 @@ canvas#c {
   padding: 8px 20px;
   border-radius: 16px;
   display: none;
-  white-space: nowrap;
+  width: max-content;
+  max-width: 90vw;
+  box-sizing: border-box;
+  text-align: center;
 }
 
 #carPanel {
@@ -425,7 +437,7 @@ button:active {
   outline-offset: 4px;
 }
 
-#newBtn, #modeBtn, #worldBtn, #worldBackBtn, #timeBtn {
+#newBtn, #modeBtn, #worldBtn, #worldBackBtn, #timeBtn, .langBtn {
   font-size: 19px;
   padding: 10px 22px;
   background: linear-gradient(#ffd75d,#f0a020);
@@ -490,3 +502,19 @@ button:active {
   }
 }
 
+
+/* Armenian words are longer. */
+html[lang="hy"] #modeMenu .modeBtns button {
+  font-size: 18px;
+}
+
+html[lang="hy"] #lapTxt {
+  font-size: 16px;
+}
+
+/* TV browsers: the car panel goes above the hotbar instead of under it. */
+@media (max-width:1290px) {
+  body:not(.touch) #carPanel {
+    bottom: 108px;
+  }
+}

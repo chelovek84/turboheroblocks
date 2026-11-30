@@ -2,8 +2,9 @@
 /* Boot: set up the renderer, UI and input, load the saved world and run the frame loop. */
 
 (function main() {
+  initI18n();  // first: everything after it may show text
   if (!initRenderer($('c'))) {
-    $('err').textContent = 'Oh no! This computer\'s browser can\'t run WebGL. Try updating the graphics driver or browser.';
+    $('err').textContent = tr('Oh no! This computer\'s browser can\'t run WebGL. Try updating the graphics driver or browser.');
     $('playBtn').disabled = true;
     $('menu').style.display = 'flex';
     return;

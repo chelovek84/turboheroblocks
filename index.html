@@ -16,15 +16,17 @@
 <!-- In-game HUD (never takes clicks) -->
 <div id="hud">
   <div id="cross"></div>
-  <div id="mission"></div>
-  <div id="place"></div>
+  <div id="info">
+    <div id="mission"></div>
+    <div id="place"></div>
+  </div>
   <div id="heroBadge">🙂 Hero Mode: OFF</div>
   <div id="hints"></div>
   <div id="toast"></div>
   <div id="prompt"></div>
   <div id="carPanel">
     <div id="lapTxt"></div>
-    <div class="spd"><span id="spdNum">0</span><small>km/h</small></div>
+    <div class="spd"><span id="spdNum">0</span><small data-t>km/h</small></div>
     <div class="batt"><div id="battFill"></div><div id="battTxt">🔋 100%</div></div>
     <div id="turboTxt"></div>
   </div>
@@ -42,45 +44,46 @@
     <div id="dpc"></div>
   </div>
   <div id="tside">
-    <button class="ts" id="tbE" data-k="KeyE">🚗<small>Drive</small></button>
-    <button class="ts" id="tbF" data-k="KeyF">💥<small>Blast</small></button>
-    <button class="ts" id="tbHero" data-k="KeyH">🦸<small>Hero</small></button>
-    <button class="ts" id="tbV" data-k="KeyV">🚙<small>New EV</small></button>
-    <button class="ts" id="tbR" data-k="KeyR">🏠<small>Home</small></button>
+    <button class="ts" id="tbE" data-k="KeyE">🚗<small data-t>Drive</small></button>
+    <button class="ts" id="tbF" data-k="KeyF">💥<small data-t>Blast</small></button>
+    <button class="ts" id="tbHero" data-k="KeyH">🦸<small data-t>Hero</small></button>
+    <button class="ts" id="tbV" data-k="KeyV">🚙<small data-t>New EV</small></button>
+    <button class="ts" id="tbR" data-k="KeyR">🏠<small data-t>Home</small></button>
   </div>
   <div id="tbtns">
-    <button class="tb" id="tbTurbo" data-k="ShiftLeft">🏃<small>Run</small></button>
-    <button class="tb" id="tbDown" data-k="KeyC">⬇️<small>Down</small></button>
-    <button class="tb" id="tbBreak" data-a="break">⛏️<small>Break</small></button>
-    <button class="tb" id="tbPlace" data-a="place">🧱<small>Build</small></button>
-    <button class="tb" id="tbJump" data-k="Space">⬆️<small>Jump</small></button>
+    <button class="tb" id="tbTurbo" data-k="ShiftLeft">🏃<small data-t>Run</small></button>
+    <button class="tb" id="tbDown" data-k="KeyC">⬇️<small data-t>Down</small></button>
+    <button class="tb" id="tbBreak" data-a="break">⛏️<small data-t>Break</small></button>
+    <button class="tb" id="tbPlace" data-a="place">🧱<small data-t>Build</small></button>
+    <button class="tb" id="tbJump" data-k="Space">⬆️<small data-t>Jump</small></button>
   </div>
   <button class="tc" id="tbPause">⏸</button>
   <button class="tc" id="tbMute" data-k="KeyM">🔊</button>
   <button class="tc" id="tbHelp">❓</button>
-  <div id="rotateHint">🔄 Turn sideways for more fun!</div>
+  <div id="rotateHint" data-t>🔄 Turn sideways for more fun!</div>
 </div>
 
 <!-- Start screen: how do you play? (js/menu.js) -->
 <div id="modeMenu" style="display:none">
   <div class="card">
     <h1>⚡ <span class="grad">TurboHero Blocks</span> 🦸</h1>
-    <div class="sub">How do you want to play?</div>
+    <div class="sub" data-t>How do you want to play?</div>
     <div class="modeBtns">
-      <button data-mode="tv"><span class="icon">📺</span>TV<small>TV box remote</small></button>
-      <button data-mode="pc"><span class="icon">🖥️</span>PC<small>Keyboard + mouse</small></button>
-      <button data-mode="touch"><span class="icon">👆</span>Touch<small>Phone or tablet</small></button>
+      <button data-mode="tv"><span class="icon">📺</span><span data-t>TV</span><small data-t>TV box remote</small></button>
+      <button data-mode="pc"><span class="icon">🖥️</span><span data-t>PC</span><small data-t>Keyboard + mouse</small></button>
+      <button data-mode="touch"><span class="icon">👆</span><span data-t>Touch</span><small data-t>Phone or tablet</small></button>
     </div>
+    <button class="langBtn"></button>
   </div>
 </div>
 
 <!-- World chooser: one card per entry in WORLD_THEMES, filled in by js/menu.js -->
 <div id="worldMenu" style="display:none">
   <div class="card">
-    <h1>🗺️ <span class="grad">Choose a World</span></h1>
-    <div class="sub">Each world keeps everything you build in it.</div>
+    <h1>🗺️ <span class="grad" data-t>Choose a World</span></h1>
+    <div class="sub" data-t>Each world keeps everything you build in it.</div>
     <div class="modeBtns" id="worldBtns"></div>
-    <button id="worldBackBtn">⬅ Back</button>
+    <button id="worldBackBtn" data-t>⬅ Back</button>
   </div>
 </div>
 
@@ -93,48 +96,49 @@
     <button id="playBtn">▶ PLAY</button><br>
     <button id="worldBtn">🗺️ World</button>
     <button id="timeBtn">🌗 Day & night</button>
-    <button id="newBtn">🌍 New World</button>
-    <button id="modeBtn">🎮 Change controls</button>
+    <button id="newBtn" data-t>🌍 New World</button>
+    <button id="modeBtn" data-t>🎮 Change controls</button>
+    <button class="langBtn"></button>
     <div class="controls">
-      <div><b>WASD / ← ↑ ↓ →</b>Move / Drive</div>
-      <div><b>Mouse</b>Look around</div>
-      <div><b>Space</b>Jump (tap twice = Fly!)</div>
-      <div><b>C / Ctrl</b>Fly down</div>
-      <div><b>Left Click</b>Break block</div>
-      <div><b>Right Click</b>Build block</div>
-      <div><b>1 – 9</b>Pick block (or scroll)</div>
-      <div><b>E</b>Drive car / Pet an animal / TNT</div>
-      <div><b>Shift</b>TURBO boost / Run</div>
-      <div><b>V</b>Summon an EV</div>
-      <div><b>H</b>Hero Mode on/off</div>
-      <div><b>F</b>Hero Energy Blast</div>
-      <div><b>R</b>Unstuck (go home)</div>
-      <div><b>M</b>Sound on/off</div>
-      <div><b>G / Esc</b>This guide</div>
+      <div data-t><b>WASD / ← ↑ ↓ →</b>Move / Drive</div>
+      <div data-t><b>Mouse</b>Look around</div>
+      <div data-t><b>Space</b>Jump (tap twice = Fly!)</div>
+      <div data-t><b>C / Ctrl</b>Fly down</div>
+      <div data-t><b>Left Click</b>Break block</div>
+      <div data-t><b>Right Click</b>Build block</div>
+      <div data-t><b>1 – 9</b>Pick block (or scroll)</div>
+      <div data-t><b>E</b>Drive car / Pet an animal / TNT</div>
+      <div data-t><b>Shift</b>TURBO boost / Run</div>
+      <div data-t><b>V</b>Summon an EV</div>
+      <div data-t><b>H</b>Hero Mode on/off</div>
+      <div data-t><b>F</b>Hero Energy Blast</div>
+      <div data-t><b>R</b>Unstuck (go home)</div>
+      <div data-t><b>M</b>Sound on/off</div>
+      <div data-t><b>G / Esc</b>This guide</div>
     </div>
     <div class="touchHelp">
-      <div>⬆️⬇️⬅️➡️ <b>Arrow buttons</b> – walk &amp; drive</div>
-      <div>👆 <b>Drag right side</b> – look around</div>
-      <div>⬆️ <b>Jump</b> – tap twice in Hero Mode to FLY</div>
-      <div>⛏️ <b>Break</b> / 🧱 <b>Build</b> – at the ➕ in the middle</div>
-      <div>🚗 <b>Drive</b> / 🐾 – hop in a car, make an animal friend, light TNT</div>
-      <div>⚡ <b>Turbo</b> – go super fast!</div>
-      <div>🦸 <b>Hero</b> · 💥 <b>Blast</b> · 🚙 <b>New EV</b></div>
-      <div>🏠 <b>Home</b> if you get stuck</div>
-      <div>🟩 Tap the blocks at the top to pick one</div>
-      <div>⏸ Pause · ❓ this guide · 🔊 sound (top-left)</div>
+      <div data-t>⬆️⬇️⬅️➡️ <b>Arrow buttons</b> – walk &amp; drive</div>
+      <div data-t>👆 <b>Drag right side</b> – look around</div>
+      <div data-t>⬆️ <b>Jump</b> – tap twice in Hero Mode to FLY</div>
+      <div data-t>⛏️ <b>Break</b> / 🧱 <b>Build</b> – at the ➕ in the middle</div>
+      <div data-t>🚗 <b>Drive</b> / 🐾 – hop in a car, make an animal friend, light TNT</div>
+      <div data-t>⚡ <b>Turbo</b> – go super fast!</div>
+      <div data-t>🦸 <b>Hero</b> · 💥 <b>Blast</b> · 🚙 <b>New EV</b></div>
+      <div data-t>🏠 <b>Home</b> if you get stuck</div>
+      <div data-t>🟩 Tap the blocks at the top to pick one</div>
+      <div data-t>⏸ Pause · ❓ this guide · 🔊 sound (top-left)</div>
     </div>
     <div class="remoteHelp">
-      <div>⬆️⬇️ <b>Arrows</b> – walk &amp; drive</div>
-      <div>⬅️➡️ <b>Arrows</b> – turn &amp; steer</div>
-      <div>⏺ <b>OK</b> – jump · car in / out · make animal friends</div>
-      <div>▲▼ <b>Page rocker</b> (right of arrows) – look / fly up &amp; down</div>
-      <div>🔴 <b>Red dot</b> break · 🟢 <b>Green dot</b> build</div>
-      <div>🟡 <b>Yellow dot</b> – Hero Mode (OK twice = FLY)</div>
-      <div>🔵 <b>Blue dot</b> – hold to run / TURBO</div>
-      <div>1️⃣–9️⃣ pick a block · 0️⃣ home</div>
-      <div>ℹ️ <b>Info</b> Hero Blast · 💬 <b>Subtitles</b> New EV</div>
-      <div>⬅ <b>Back</b> – pause &amp; this guide</div>
+      <div data-t>⬆️⬇️ <b>Arrows</b> – walk &amp; drive</div>
+      <div data-t>⬅️➡️ <b>Arrows</b> – turn &amp; steer</div>
+      <div data-t>⏺ <b>OK</b> – jump · car in / out · make animal friends</div>
+      <div data-t>▲▼ <b>Page rocker</b> (right of arrows) – look / fly up &amp; down</div>
+      <div data-t>🔴 <b>Red dot</b> break · 🟢 <b>Green dot</b> build</div>
+      <div data-t>🟡 <b>Yellow dot</b> – Hero Mode (OK twice = FLY)</div>
+      <div data-t>🔵 <b>Blue dot</b> – hold to run / TURBO</div>
+      <div data-t>1️⃣–9️⃣ pick a block · 0️⃣ home</div>
+      <div data-t>ℹ️ <b>Info</b> Hero Blast · 💬 <b>Subtitles</b> New EV</div>
+      <div data-t>⬅ <b>Back</b> – pause &amp; this guide</div>
     </div>
     <div id="err"></div>
   </div>
@@ -143,6 +147,8 @@
 <script src="js/config.js"></script>
 <script src="js/util.js"></script>
 <script src="js/events.js"></script>
+<script src="js/lang/hy.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/maps/nornork.js"></script>
 <script src="js/worlds.js"></script>
 <script src="js/textures.js"></script>

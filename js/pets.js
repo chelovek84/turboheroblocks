@@ -45,9 +45,9 @@ function nearbyInteraction(car) {
 
 /** The middle-of-the-screen prompt for an animal in reach. */
 function friendPrompt(c) {
-  const T = CREATURE_TYPES[c.type], who = T.icon + ' ' + T.name;
-  if (c.isPet) return byInput('Press E to pat your ' + who + '! 💕', 'Tap 🐾 Pat for your ' + who + '! 💕', 'Press OK to pat your ' + who + '! 💕');
-  return byInput('Press E to make friends with the ' + who + '! 🐾', 'Tap 🐾 Friend to make friends with the ' + who + '!', 'Press OK to make friends with the ' + who + '! 🐾');
+  const T = CREATURE_TYPES[c.type], who = T.icon + ' ' + tr(T.name);
+  if (c.isPet) return byInput('Press E to pat your {who}! 💕', 'Tap 🐾 Pat for your {who}! 💕', 'Press OK to pat your {who}! 💕', { who });
+  return byInput('Press E to make friends with the {who}! 🐾', 'Tap 🐾 Friend to make friends with the {who}!', 'Press OK to make friends with the {who}! 🐾', { who });
 }
 
 function hearts(c) {
@@ -69,7 +69,7 @@ function befriend(c) {
   hearts(c);
   playCreatureSound(c);
   if (c.isPet) {
-    showToast('💕 Good ' + T.name + '!', 1400);
+    showToast(tr('💕 Good {who}!', { who: tr(T.name) }), 1400);
     events.emit('petPatted', c);
     return;
   }
@@ -83,7 +83,8 @@ function befriend(c) {
   progress.pet = c.type;
   saveProgress();
   SFX.chime();
-  showToast('🐾 ' + T.icon + ' ' + T.name + ' is your pet now!' + (old ? ' (' + CREATURE_TYPES[old.type].name + ' went back to play)' : ''), 2600);
+  showToast(tr('🐾 {who} is your pet now!', { who: T.icon + ' ' + tr(T.name) }) +
+    (old ? tr(' ({who} went back to play)', { who: tr(CREATURE_TYPES[old.type].name) }) : ''), 2600);
   events.emit('petAdopted', c);
 }
 

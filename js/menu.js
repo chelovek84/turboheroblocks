@@ -55,13 +55,18 @@ function chooseMode(mode) {
 /** Shows the controls guide (start screen and pause screen). */
 function showMenu() {
   showScreen('menu');
-  $('guideTitle').textContent = MODE_TITLES[currentMode()];
-  $('worldBtn').textContent = '🗺️ World: ' + worldTheme.icon + ' ' + worldTheme.name;
+  updateMenuTexts();
+  $('playBtn').focus();  // so OK / Enter presses it
+}
+
+/** The guide's texts that depend on the mode, the world, the progress or the language. */
+function updateMenuTexts() {
+  $('guideTitle').textContent = tr(MODE_TITLES[currentMode()]);
+  $('worldBtn').textContent = tr('🗺️ World: {world}', { world: worldTheme.icon + ' ' + tr(worldTheme.name) });
   $('worldBtn').style.display = WORLD_THEMES.length > 1 ? '' : 'none';  // only one world: nothing to choose
   $('timeBtn').textContent = timeModeLabel();
   $('progress').innerHTML = progressSummary();
-  $('playBtn').textContent = game.started ? '▶ KEEP PLAYING' : '▶ PLAY';
-  $('playBtn').focus();  // so OK / Enter presses it
+  $('playBtn').textContent = tr(game.started ? '▶ KEEP PLAYING' : '▶ PLAY');
 }
 
 function showWorldChooser() {
@@ -81,11 +86,12 @@ function chooseWorld(id) {
 /** One big button per world type. */
 function buildWorldButtons() {
   const box = $('worldBtns');
+  box.textContent = '';
   for (const theme of WORLD_THEMES) {
     const button = document.createElement('button');
     button.dataset.world = theme.id;
-    button.innerHTML = '<span class="icon">' + theme.icon + '</span>' + theme.name + '<small>' + theme.about + '</small>' +
-      (theme.credit ? '<small class="credit">' + theme.credit + '</small>' : '');
+    button.innerHTML = '<span class="icon">' + theme.icon + '</span>' + tr(theme.name) + '<small>' + tr(theme.about) + '</small>' +
+      (theme.credit ? '<small class="credit">' + tr(theme.credit) + '</small>' : '');
     button.addEventListener('click', () => chooseWorld(theme.id));
     box.appendChild(button);
   }
@@ -178,6 +184,14 @@ function initMenu() {
   $('worldBackBtn').addEventListener('click', showMenu);
   $('timeBtn').addEventListener('click', () => { $('timeBtn').textContent = cycleTimeMode(); });
   buildWorldButtons();
+  events.on('language', () => {
+    buildWorldButtons();
+    updateMenuTexts();
+    resetHUDCache();
+    $('err').textContent = '';
+    $('toast').style.opacity = 0;  // (these two are in the old language)
+    $('blockName').style.opacity = 0;
+  });
   $('tbPause').addEventListener('click', pauseGame);
   $('tbHelp').addEventListener('click', pauseGame);
 

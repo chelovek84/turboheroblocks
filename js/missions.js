@@ -50,18 +50,18 @@ function completeMission() {
   SFX.hero();
   SFX.chime();
   celebrate();
-  showToast('⭐ MISSION COMPLETE! ⭐', MISSION_REWARD_DELAY_MS);
+  showToast(tr('⭐ MISSION COMPLETE! ⭐'), MISSION_REWARD_DELAY_MS);
 
   const type = mission.reward && mission.reward.car;
   if (type !== undefined && !isCarUnlocked(type)) {
     unlockCar(type);
     setTimeout(() => {
       SFX.horn();
-      showToast('🎁 NEW CAR: ' + CAR_TYPES[type].icon + ' ' + CAR_TYPES[type].name + '! ' +
+      showToast(tr('🎁 NEW CAR: {car}!', { car: CAR_TYPES[type].icon + ' ' + tr(CAR_TYPES[type].name) }) + ' ' +
         byInput('Press V to get it!', 'Tap 🚙 New EV to get it!', 'Press 💬 Subtitles to get it!'), 4000);
     }, MISSION_REWARD_DELAY_MS);
   } else if (!currentMission()) {
-    setTimeout(() => showToast('🏆 ALL MISSIONS DONE! You are a SUPER HERO! 🏆', 4000), MISSION_REWARD_DELAY_MS);
+    setTimeout(() => showToast(tr('🏆 ALL MISSIONS DONE! You are a SUPER HERO! 🏆'), 4000), MISSION_REWARD_DELAY_MS);
   }
 }
 
@@ -99,18 +99,19 @@ function checkMission() {
 /** One line for the HUD. */
 function missionText() {
   const mission = currentMission();
-  if (!mission) return '🏆 All missions done!' + (progress.bestLap ? ' Best lap ' + progress.bestLap.toFixed(1) + ' s – beat it!' : ' You are a SUPER HERO!');
+  if (!mission) return tr('🏆 All missions done!') + ' ' +
+    (progress.bestLap ? tr('Best lap {t} s – beat it!', { t: progress.bestLap.toFixed(1) }) : tr('You are a SUPER HERO!'));
   const goal = mission.goal || 1;
   const count = goal > 1 ? ' (' + progress.count + '/' + goal + ')' : '';
   const prize = mission.reward && mission.reward.car !== undefined ? ' 🎁' : '';
-  return '🎯 ' + (progress.mission + 1) + '/' + MISSIONS.length + '  ' + mission.icon + ' ' + mission.text + count + prize;
+  return '🎯 ' + (progress.mission + 1) + '/' + MISSIONS.length + '  ' + mission.icon + ' ' + tr(mission.text) + count + prize;
 }
 
 /** For the guide: missions done and the car collection (🔒 = still locked). */
 function progressSummary() {
   const cars = CAR_TYPES.map((t, i) => isCarUnlocked(i) ? t.icon : '🔒').join(' ');
-  return '🎯 Missions: ' + Math.min(progress.mission, MISSIONS.length) + ' / ' + MISSIONS.length +
-    ' &nbsp;·&nbsp; 🚗 Cars: ' + cars;
+  return tr('🎯 Missions: {done} / {all}', { done: Math.min(progress.mission, MISSIONS.length), all: MISSIONS.length }) +
+    ' &nbsp;·&nbsp; ' + tr('🚗 Cars: {cars}', { cars });
 }
 
 function initMissions() {

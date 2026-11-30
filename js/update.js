@@ -72,7 +72,7 @@ function hardLanding() {
       });
     }
     if (cooldowns.landingToast <= 0) {
-      showToast('💪 SUPERHERO LANDING!', 1200);
+      showToast(tr('💪 SUPERHERO LANDING!'), 1200);
       cooldowns.landingToast = 4;
     }
   } else {
@@ -96,7 +96,7 @@ function boostPlayer(fwd) {
   player.boostTimer = 0.7;
   player.boostCooldown = 0.6;
   SFX.whoosh();
-  showToast('🚀 TURBO BOOST!', 1000);
+  showToast(tr('🚀 TURBO BOOST!'), 1000);
   for (let i = 0; i < 20; i++) {
     spawnParticle({
       x: player.x, y: player.y + 0.2, z: player.z,
@@ -210,12 +210,12 @@ function updateCarPads(car, dt, driven, fwd) {
     car.battery = Math.min(100, car.battery + CAR_TUNING.chargePerSec * dt);
     if (!car.charging && driven) {
       SFX.chime();
-      showToast('⚡ Supercharging!', 1200);
+      showToast(tr('⚡ Supercharging!'), 1200);
       events.emit('chargeStart', car);
     }
     if (before < 100 && car.battery >= 100 && driven) {
       SFX.chime();
-      showToast('🔋 Battery FULL! 100%', 1500);
+      showToast(tr('🔋 Battery FULL! 100%'), 1500);
     }
     if (Math.random() < 0.4) {
       spawnParticle({
@@ -234,7 +234,7 @@ function updateCarPads(car, dt, driven, fwd) {
     car.boostCooldown = 0.8;
     if (driven) {
       SFX.whoosh();
-      showToast('🚀 TURBO BOOST PAD!', 1000);
+      showToast(tr('🚀 TURBO BOOST PAD!'), 1000);
       events.emit('boostPad', car);
     }
     for (let i = 0; i < 30; i++) {
@@ -317,7 +317,7 @@ function updateOrbs(dt) {
       });
     }
     if (!player.hero) setHeroMode(true);
-    else showToast('✨ Hero Power Orb! +Battery', 1200);
+    else showToast(tr('✨ Hero Power Orb! +Battery'), 1200);
     if (car) car.battery = Math.min(100, car.battery + 25);
     events.emit('orbCollected', orb);
   }
