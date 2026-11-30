@@ -175,8 +175,8 @@ up/down while flying), 🔴 break, 🟢 build (hold repeats), 🟡 Hero (horn + 
 - A good end-to-end check: play through all the missions by teleporting the car/player to real spots (find a charger /
   boost block with `surfaceY` scans, streets via `mapLayers.street`, places via `MAP_NORNORK.pois`).
 - Headless has no emoji font (emoji show as boxes in screenshots). The hero badge pulses (CSS animation).
-- Not yet verified on real hardware: FPS on the HD 6670 (the map is the heaviest world: ~110k quads/frame), real touch
-  devices, and the real TV box + RC45 remote (run `keytest.html` there first).
+- Verified on real hardware: runs well on an HD 6670-class PC (~110k quads/frame), the RC45 remote works in the
+  VIA browser on the Android TV box, and the game works on a TCL tablet (touch).
 
 ## History
 - 2026-11-26: v1 built. Touch support added; joystick replaced by an arrow D-pad; arrow keys mapped to WASD.
