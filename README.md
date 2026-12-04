@@ -1,7 +1,7 @@
 # TurboHero Blocks
 
 A blocky, Minecraft-style game for kids who love **superheroes and electric cars**, set in a real place:
-the **7th, 8th and 9th microdistricts of Nor Nork, Yerevan (Armenia)**, built from OpenStreetMap data.
+the **5th, 7th, 8th and 9th microdistricts of Nor Nork, Yerevan (Armenia)**, built from OpenStreetMap data.
 
 Drive electric supercars round and round the real **Vilnius + Minsk ring road**, fly like a hero over the
 apartment blocks, build with blocks, make friends with the neighbourhood dogs and cats, and finish missions
@@ -34,11 +34,12 @@ The controls guide doubles as the pause screen (G, Back or ❓), so the keys are
 - **The real neighbourhood**: about 270 buildings (one block per floor, real floor counts where OpenStreetMap
   has them), the real streets with their names shown in Armenian and English, schools, kindergartens, shops,
   playgrounds, bus stops, real hills from elevation data.
-- **Endless ring road**: the world is the inside of the Vilnius + Minsk loop (≈ 3.6 km) and of the 7th block's
-  Hunan Avetisyan + Davit Bek loop, joined by Vilnius St; roads widened and smoothed for fast driving, with boost
+- **Endless ring road**: the world includes the Vilnius + Minsk loop (≈ 3.6 km), the 7th block's Hunan Avetisyan +
+  Davit Bek loop and the 5th block's Davit Bek + Badal Muradyan + Tevosyan + Galshoyan + Artem Mikoyan loop;
+  connectors join the loops, and the roads are widened and smoothed for fast driving, with boost
   pads and a lap timer for each loop.
-- **10 cars** to unlock through **18 missions** (police car, monster truck, rocket racer, golden supercar,
-  pet rescue van, Yerevan taxi, fire truck…).
+- **11 cars** to unlock through **19 missions** (police car, monster truck, rocket racer, golden supercar,
+  pet rescue van, Yerevan taxi, fire truck, trolleybus…).
 - **Hero Mode**: fly, super jumps, energy blast. **Day and night** with headlights and stars.
 - **Pets**: dogs bark and chase cats, cats run away; make one your pet and it rides on your car's roof.
 - **Two languages**: English and Armenian (Հայերեն), switched with the 🌐 button on the start screen or in the guide.

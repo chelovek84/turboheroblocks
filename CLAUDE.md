@@ -1,7 +1,7 @@
 # TurboHero Blocks — project notes
 
 A WebGL 1.0 voxel sandbox game for **kids who love superheroes and electric cars**, set in a **real
-neighbourhood: Nor Nork 7th + 8th + 9th microdistricts, Yerevan**, built from OpenStreetMap data, Minecraft-style.
+neighbourhood: Nor Nork 5th + 7th + 8th + 9th microdistricts, Yerevan**, built from OpenStreetMap data, Minecraft-style.
 Public repo: keep it free of personal details (see `CLAUDE.local.md`, which is git-ignored, for private context).
 `index.html` (markup) + `css/` + `js/` (small classic scripts) + `js/maps/nornork.js` (generated map data).
 There are no runtime dependencies, no build step, no asset files and no network requests. Open `index.html` in
@@ -47,7 +47,7 @@ Chrome or Firefox to play (works from `file://`).
 | `js/lang/hy.js` | `LANG_HY`: English text → Armenian. |
 | `js/i18n.js` | `tr(text, parts)`, `language`, `setLanguage` (emits `language`), `data-t` elements in `index.html`, 🌐 `.langBtn` buttons (start screen + guide), `LANG_KEY` storage. `initI18n` runs first in `main.js`. |
 | `js/maps/nornork.js` | **Generated** by `tools/maps/build_map.js` (don't edit): `MAP_NORNORK` = size, RLE+base64 column layers (ground, surface, wall, top, street), `streets` [hy, en], `pois` [icon, hy, en, x, z], `trees`, `start` {x, z, yaw}, parked `cars`. |
-| `js/worlds.js` | `WORLD_THEMES` registry (one entry: 🏙️ Nor Nork 7, 8 & 9; sky, fog distance, gravity, clouds, dayNight, credit, map). `worldTheme`, `findWorldTheme`. |
+| `js/worlds.js` | `WORLD_THEMES` registry (one entry: 🏙️ Nor Nork 5, 7, 8 & 9; sky, fog distance, gravity, clouds, dayNight, credit, map). `worldTheme`, `findWorldTheme`. |
 | `js/textures.js` | Paints the atlas tiles (20 of 32; new tiles go at the END so older tiles keep their random pixels), incl. window walls: panel, tuff, plaster, roof. `tileAverageColors`, `blockParticleColor`. |
 | `js/world.js` | `world` Uint8Array, `blockIndex(x,y,z)=(y*WORLD_Z+z)*WORLD_X+x`, `setWorldSize` (reallocates; old chunk buffers via `chunksRetired`), `getBlock`, `isSolid` (out of bounds = solid), `setBlock` (records `edits`, marks chunks dirty), `setBlockRaw`, `chunks`, `surfaceY`, `raycast`. |
 | `js/laps.js` | Ring-road laps, timed per ring of `map.rings` (`ringAt`): progress = angle turned around its centre while on its streets (shortcuts don't count; changing ring starts over), `lap` event `{ring, time, record}`, `progress.bestLap` (main ring `n89`) / `bestLaps` (others), `lapText` (car panel). `keepCarInside`: a car that somehow gets over the hedge is put back on the road. |
@@ -78,9 +78,12 @@ Chrome or Firefox to play (works from `file://`).
 | `js/main.js` | Boot: `initRenderer`, `init*` (input, touch, menu, remote, mapworld, missions, creatures, pets, daynight), `loadCurrentWorld`, `startWorld(loadSave())`, `showModeChooser()`, rAF loop. |
 | `tools/maps/build_map.js` | Developer tool (plain Node, no packages; `buildMap` is pure: no files or network): OSM + SRTM → `js/maps/<id>.js`. Raw data kept in `tools/maps/<id>/osm.json`, `elevation.json`; `--download` refreshes them (be gentle with the public servers). |
 
-## The map (Nor Nork 7, 8 & 9)
+## The map (Nor Nork 5, 7, 8 & 9)
 - **7th block**: a second ring (`n7`, ~450 blocks: Hunan Avetisyan + Davit Bek's inner carriageway) joined to the main
   ring (`n89`) by a hedged connector (Vilnius St, way 663238571). Its terrain comes from the same tool config.
+- **5th block**: a third ring (`n5`) along Davit Bek, Badal Muradyan, Tevosyan, Galshoyan and Artem Mikoyan. A Davit
+  Bek connector joins it to the 7th block and Professor Mkrtchyan joins it to the main ring. The open grass between
+  the connector and loop is playable parkland; keep it open, not scenery behind a hedge.
 - **Never change `bbox` in `MAPS`**: it fixes the block grid. Saves store raw block indices; `map.origin` says where
   column (0, 0) lies on the grid and `migrateSave` shifts old saves. Grow the map with `extraNorth` (other directions
   would need similar options); the old area must stay in the same place, at the same heights.
@@ -211,6 +214,8 @@ up/down while flying), 🔴 break, 🟢 build (hold repeats), 🟡 Hero (horn + 
   Python to JavaScript (`build_map.js`; output on the old data identical to the Python version, which was removed).
 
 - 2026-11-30: Armenian / English switch (`js/i18n.js`, `js/lang/hy.js`); the car panel sits above the hotbar on TV screens.
+- 2026-12-04: 5th block added as a third ring with two connectors; mission 19 unlocks a Yerevan trolleybus. Extended
+  the world height to preserve northern terrain elevation.
 
 ## Ideas not yet done
 - More real places (school area, grandparents' village…) via the tool, pet tricks/names, a hero sidekick, car paint

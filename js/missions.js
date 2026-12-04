@@ -33,6 +33,7 @@ const MISSIONS = [
   { icon: '🏁', text: 'Drive all the way around Nor Nork (Vilnius + Minsk)', event: 'lap', when: l => l.ring === 'n89' },
   { icon: '⏱️', text: 'Drive around Nor Nork in under 65 seconds', event: 'lap', when: l => l.ring === 'n89' && l.time < 65, reward: { car: 8 } },
   { icon: '🚒', text: 'Drive all the way around the 7th block', event: 'lap', when: l => l.ring === 'n7', reward: { car: 9 } },
+  { icon: '🚎', text: 'Drive all the way around the 5th block', event: 'lap', when: l => l.ring === 'n5', reward: { car: 10 } },
 ];
 
 const MISSION_REWARD_DELAY_MS = 1900;  // the reward toast follows the "mission complete" toast

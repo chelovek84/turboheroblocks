@@ -1,7 +1,7 @@
 'use strict';
 /*
  * Laps of the ring roads: Vilnius + Minsk streets go all the way around the 8th and 9th blocks (the main
- * ring, map.rings[0]), Hunan Avetisyan + Davit Bek around the 7th, so you can drive round and round. Lap
+ * ring, map.rings[0]), Hunan Avetisyan + Davit Bek around the 7th, and the 5th block, so you can drive round and round. Lap
  * progress is the angle the player's car turns through around the ring's centre (cx/cz, from
  * tools/maps/build_map.js) while it is ON that ring's streets; a full turn either way is a lap. Driving
  * through the districts doesn't count, so shortcuts don't help. Moving to another ring starts over.
@@ -24,8 +24,8 @@ function ringAt(x, z) {
   if (!mapLayers) return null;
   const px = Math.floor(x), pz = Math.floor(z), sx = worldTheme.map.sizeX;
   if (px < 0 || pz < 0 || px >= sx || pz >= worldTheme.map.sizeZ) return null;
-  const street = mapLayers.street[pz * sx + px];
-  return street && worldTheme.map.rings.find(ring => ring.streets.includes(street)) || null;
+  const id = mapLayers.ring && mapLayers.ring[pz * sx + px];
+  return id ? worldTheme.map.rings[id - 1] || null : null;
 }
 
 /** Best lap time of a ring in seconds (0 = none yet). */

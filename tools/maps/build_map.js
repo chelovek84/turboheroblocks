@@ -32,26 +32,40 @@ const zlib = require('zlib');
 
 const MAPS = {
   nornork: {
-    name: 'Nor Nork 7, 8 & 9',
+    name: 'Nor Nork 5, 7, 8 & 9',
     // south, west, north, east of the original area. It fixes the block grid: never change it, or everything
     // moves and players' builds land in the wrong place. To grow the map use `extraNorth` (blocks).
     bbox: [40.1690, 44.5582, 40.1778, 44.5770],
-    extraNorth: 96,
-    relations: [18448971, 18448970, 18448969],  // 9th, 8th and 7th microdistricts
+    extraNorth: 352,
+    relations: [18448971, 18448970, 18448969, 18448963],  // 9th, 8th, 7th and 5th microdistricts
     // Where the game starts: an OSM node (here HayPost 0059 near Vilnius St 95; OSM has a second node with the
     // same name near Vilnius St 6) or a building address {street, number}. The three starter cars park on `street`.
     // onStreet: stand on that street right in front of the target instead of next to it.
     start: { node: 2273546159, street: 'Վիլնյուսի փողոց', onStreet: true },
-    // Closed loops of streets. Ways in driving order; each must connect to the next.
+    // Closed loops of streets. Ways in driving order; each must connect to the next. An unnamed way of a loop
+    // (a roundabout, a slip road) counts as the named street before it.
     rings: [
       { id: 'n89', name: 'Nor Nork', ways: [686409980, 1342102798, 83717471, 1344588254, 1344588440, 26281983, 1344588255] },  // Vilnius + Minsk
       { id: 'n7', name: 'the 7th block', ways: [30096057, 1043336719, 1043336720, 561530653, 83715602] },  // Hunan Avetisyan + Davit Bek
+      { id: 'n5', name: 'the 5th block', ways: [  // Davit Bek + Badal Muradyan + Tevosyan + Galshoyan + Artem Mikoyan
+        952393206, 533227163, 533153973, 83715598,  // Davit Bek, Badal Muradyan (north)
+        689595373, 533227167, 83715612,             // roundabout, Tevosyan, the slip road down to Galshoyan
+        760455541, 1365840038, 1365840039, 760458950, 423490652, 1365840026, 1365840037, 1365840021, 1365840036,
+        1365840035, 1365840033, 1365840012, 1365840011,  // Galshoyan (east side) down to Artem Mikoyan
+        533227165, 1368166222, 1368166223, 1280699777, 1344588272, 1344588269, 30096085,  // Galshoyan round the south
+        1280699779, 1342533928,                     // roundabout
+        1255445987, 1368007822, 1368007821, 125669279,  // Artem Mikoyan back to Davit Bek
+      ] },
     ],
     // Streets joining the loops; each end must be a point of a ring.
-    connectors: [{ ways: [663238571] }],        // Vilnius St between the two loops
+    connectors: [
+      { ways: [663238571] },                                      // Vilnius St: main loop – 7th block
+      { ways: [1344588257, 1342533924, 30096193, 1255488201] },  // Davit Bek: 7th block – 5th block
+      { ways: [1259709356, 125454368] },                          // Professor Mkrtchyan St: main loop – 5th block
+    ],
     roadWidth: 6, margin: 24, scenery: 26,      // real buildings/trees are kept this far behind the hedge
     baseElevation: 1240,                        // metres at y = 4
-    height: 48,
+    height: 64,
   },
 };
 
@@ -344,7 +358,7 @@ function buildMap(mapId, cfg, osm, el) {
       const tj = clamp(fj - j0, 0, 1), ti = clamp(fi - i0, 0, 1);
       const h = g[j0][i0] * (1 - ti) * (1 - tj) + g[j0][i0 + 1] * ti * (1 - tj) +
         g[j0 + 1][i0] * (1 - ti) * tj + g[j0 + 1][i0 + 1] * ti * tj;
-      ground.set(x, z, clamp(roundEven(4 + (h - cfg.baseElevation) / M_PER_LEVEL_BLOCK), 2, 28));
+      ground.set(x, z, clamp(roundEven(4 + (h - cfg.baseElevation) / M_PER_LEVEL_BLOCK), 2, cfg.height - 4));
     }
   }
 
@@ -458,15 +472,38 @@ function buildMap(mapId, cfg, osm, el) {
   }
 
   // A loop's columns belong to its own streets, also where another street crosses or joins it (lap timing needs that).
-  for (const { ring } of rings) {
-    const idOf = id => streetIndex.has(tagsOf(ways.get(id)).name) ? streetIndex.get(ways.get(id).tags.name) + 1 : 0;
-    const own = new Set(ring.ways.map(idOf));
-    for (const id of ring.ways) {
+  // An unnamed way of a loop (a roundabout, a slip road) belongs to the named street before it.
+  let ringId = new Grid(sx, sz);
+  for (const [ringIndex, road] of rings.entries()) {
+    const { ring } = road;
+    const named = ring.ways.map(id => streetIndex.has(tagsOf(ways.get(id)).name) ? streetIndex.get(ways.get(id).tags.name) + 1 : 0);
+    if (!named.some(Boolean)) throw new Error(`ring ${ring.id} has no named street`);
+    const idOf = k => named[k] || idOf(mod(k - 1, named.length));
+    road.streetIds = new Set(named.filter(Boolean));
+    road.wayCells = new Grid(sx, sz);
+    ring.ways.forEach((id, k) => {
       for (const [x, z] of lineCells(wayPoints(ways.get(id)), cfg.roadWidth, sx, sz)) {
-        if (!own.has(street.get(x, z))) street.set(x, z, idOf(id));
+        road.wayCells.set(x, z, 1);
+        ringId.set(x, z, ringIndex + 1);
+        if (!road.streetIds.has(street.get(x, z))) street.set(x, z, idOf(k));
       }
+    });
+  }
+  // A street inside a loop with the same name as one of the loop's own streets (part of Artem Mikoyan runs through
+  // the 5th block) gets an entry of its own, so it is no lap shortcut.
+  for (const road of rings) {
+    const inner = new Map();  // loop street id → id of the inner entry
+    for (const [x, z] of polygonCells(road.pts.slice(0, -1), sx, sz)) {
+      const sid = street.get(x, z);
+      if (!road.streetIds.has(sid) || road.wayCells.get(x, z)) continue;
+      if (!inner.has(sid)) {
+        streets.push(streets[sid - 1].slice());
+        inner.set(sid, streets.length);
+      }
+      street.set(x, z, inner.get(sid));
     }
   }
+  if (streets.length > 255) throw new Error('too many streets for one byte');
 
   // --- keep the inside of the loops and the connectors: hedge just outside the road, scenery grass beyond ---
   // Places without boost pads: sharp corners (turning > 40° within ~16 blocks) and junctions with connectors.
@@ -735,12 +772,12 @@ function buildMap(mapId, cfg, osm, el) {
     for (let z = 0; z < csz; z++) out.v.set(grid.v.subarray((z + oz) * sx + ox, (z + oz) * sx + ox + csx), z * csx);
     return out;
   };
-  [ground, surface, wall, top, street] = [ground, surface, wall, top, street].map(crop);
+  [ground, surface, wall, top, street, ringId] = [ground, surface, wall, top, street, ringId].map(crop);
   sx = csx;
   sz = csz;
 
   const layers = {};
-  for (const [key, grid] of Object.entries({ ground, surface, wall, top, street })) layers[key] = rleBase64(grid.v);
+  for (const [key, grid] of Object.entries({ ground, surface, wall, top, street, ring: ringId })) layers[key] = rleBase64(grid.v);
   return {
     data: {
       id: mapId, name: cfg.name,
@@ -757,7 +794,7 @@ function buildMap(mapId, cfg, osm, el) {
       rings: ringsOut,
       layers,
     },
-    grids: { ground, surface, wall, top, street },
+    grids: { ground, surface, wall, top, street, ring: ringId },
     // For tests: the smoothed road heights and lines, in cropped coordinates.
     roads: roads.map(r => ({ id: r.ring && r.ring.id, heights: r.heights, samples: r.samples.map(([x, z]) => [x - ox, z - oz]) })),
     buildings: buildingShapes.size,

@@ -27,7 +27,7 @@ const LANG_HY = {
   '🌗 Day & night': '🌗 Օր ու գիշեր',
   '☀️ Always day': '☀️ Միշտ ցերեկ',
   '🌙 Always night': '🌙 Միշտ գիշեր',
-  'Nor Nork 7, 8 & 9': 'Նոր Նորք 7, 8 և 9',
+  'Nor Nork 5, 7, 8 & 9': 'Նոր Նորք 5, 7, 8 և 9',
   'Real streets of Nor Nork, Yerevan': 'Երևանի Նոր Նորքի իսկական փողոցները',
   'Map © OpenStreetMap contributors': 'Քարտեզը՝ © OpenStreetMap contributors',
   '🎯 Missions: {done} / {all}': '🎯 Առաջադրանքներ՝ {done} / {all}',
@@ -109,8 +109,9 @@ const LANG_HY = {
   'Pet Rescue Van': 'Կենդանիների շտապօգնություն',
   'Yerevan Taxi': 'Երևանի տաքսի',
   'Fire Rescue Truck': 'Հրշեջ մեքենա',
+  'Yerevan Trolleybus': 'Երևանի տրոլեյբուս',
   'Dog': 'Շունո', 'Cat': 'Փիսո',
-  'Nor Nork': 'Նոր Նորք', 'the 7th block': '7-րդ զանգված',
+  'Nor Nork': 'Նոր Նորք', 'the 7th block': '7-րդ զանգված', 'the 5th block': '5-րդ զանգված',
 
   // HUD
   'km/h': 'կմ/ժ',

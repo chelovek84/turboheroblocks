@@ -228,6 +228,20 @@ const CAR_TYPES = [
       solid('gold', -0.85, 0.62, 1.85, 0.85, 0.7, 1.89),      // tail lights
     ],
   },
+  {
+    name: 'Yerevan Trolleybus', icon: '🚎', color: [0.12, 0.55, 0.3], speed: 0.9, wheels: 'normal', lift: 0,
+    parts: [
+      solid('body', -0.92, 0.3, -1.9, 0.92, 1.9, 1.9),
+      solid('glass', -0.82, 1.35, -1.92, 0.82, 1.78, -1.88),
+      solid('glass', -0.94, 1.0, -1.5, 0.94, 1.6, 1.55),
+      solid('white', -0.95, 0.55, -1.7, 0.95, 0.68, 1.65),
+      solid('dark', -0.12, 1.9, -0.1, -0.06, 2.7, 1.7),
+      solid('dark', 0.06, 1.9, -0.1, 0.12, 2.7, 1.7),
+      solid('white', -0.8, 0.6, -1.95, -0.45, 0.72, -1.91),
+      solid('white', 0.45, 0.6, -1.95, 0.8, 0.72, -1.91),
+      solid('red', -0.85, 0.6, 1.85, 0.85, 0.72, 1.89),
+    ],
+  },
 ];
 
 /** A valid car type index (old saves, bad data → the truck). */
